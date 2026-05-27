@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BlockVerify — National Certificate Verification Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f0f4f8;
+            --bg2: #ffffff;
+            --bg3: #e8edf3;
+            --text: #1a1a2e;
+            --text2: #4a5568;
+            --text3: #718096;
+            --primary: #1a3a6b;
+            --primary2: #0f2550;
+            --accent: #f97316;
+            --accent2: #ea6c0a;
+            --green: #047857;
+            --green-bg: #ecfdf5;
+            --green-border: #10b981;
+            --red: #b91c1c;
+            --red-bg: #fef2f2;
+            --red-border: #ef4444;
+            --border: #e2e8f0;
+            --shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            --nav-bg: #1a3a6b;
+            --govbar-bg: #0f2550;
+            --footer-bg: #1a3a6b;
+            --scheme-card: #ffffff;
+            --scheme-hover: #f0f4ff;
+            --input-bg: #f8fafc;
+            --upload-border: #cbd5e1;
+            --transition: all 0.3s ease;
+        }
+
+        [data-theme="dark"] {
+            --bg: #0f172a;
+            --bg2: #1e293b;
+            --bg3: #0f172a;
+            --text: #f1f5f9;
+            --text2: #cbd5e1;
+            --text3: #94a3b8;
+            --primary: #3b82f6;
+            --primary2: #2563eb;
+            --accent: #f97316;
+            --border: #334155;
+            --shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+            --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            --nav-bg: #1e293b;
+            --govbar-bg: #0f172a;
+            --footer-bg: #0f172a;
+            --scheme-card: #1e293b;
+            --scheme-hover: #253347;
+            --input-bg: #0f172a;
+            --upload-border: #334155;
+            --green-bg: #052e16;
+            --red-bg: #3b0a0a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans', 'Noto Sans Devanagari', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            transition: var(--transition);
+        }
+
+        /* ---- GOV BAR ---- */
+        .gov-bar {
+            background: var(--govbar-bg);
+            color: rgba(255, 255, 255, 0.8);
+            padding: 5px 40px;
+            font-size: 11.5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .gov-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .lang-switcher {
+            display: flex;
+            gap: 4px;
+        }
+
+        .lang-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.8);
+            padding: 3px 10px;
+            border-radius: 3px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .lang-btn.active,
+        .lang-btn:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+
+        .theme-toggle {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.8);
+            padding: 4px 10px;
+            border-radius: 3px;
+            font-size: 11px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* ---- HEADER ---- */
+        .header {
+            background: var(--bg2);
+            border-bottom: 4px solid var(--accent);
+            padding: 14px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .emblem {
+            width: 64px;
+            height: 64px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 26px;
+            flex-shrink: 0;
+        }
+
+        .header-title h1 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--primary);
+            line-height: 1.3;
+        }
+
+        .header-title p {
+            font-size: 0.76rem;
+            color: var(--text3);
+            margin-top: 2px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .admin-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 0.83rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .admin-btn:hover {
+            background: var(--primary2);
+            transform: translateY(-1px);
+        }
+
+        /* ---- NAV ---- */
+        .nav {
+            background: var(--nav-bg);
+            padding: 0 40px;
+            display: flex;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .nav::-webkit-scrollbar {
+            display: none;
+        }
+
+        .nav a {
+            color: rgba(255, 255, 255, 0.75);
+            text-decoration: none;
+            padding: 13px 18px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            white-space: nowrap;
+            border-bottom: 3px solid transparent;
+            transition: var(--transition);
+        }
+
+        .nav a:hover,
+        .nav a.active {
+            color: white;
+            border-bottom-color: var(--accent);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* ---- HERO ---- */
+        .hero {
+            background: linear-gradient(135deg, #1a3a6b 0%, #0f2550 60%, #1a3a6b 100%);
+            color: white;
+            padding: 44px 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero h2 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .hero p {
+            font-size: 0.95rem;
+            opacity: 0.85;
+            max-width: 560px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .hero-badges {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 18px;
+            flex-wrap: wrap;
+        }
+
+        .hero-badge {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* ---- MAIN ---- */
+        .main {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 36px 20px 50px;
+        }
+
+        /* ---- SECTION TITLE ---- */
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--accent);
+        }
+
+        [data-theme="dark"] .section-title {
+            color: #93c5fd;
+        }
+
+        /* ---- VERIFY CARD ---- */
+        .verify-card {
+            background: var(--bg2);
+            border-radius: 8px;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+            margin-bottom: 36px;
+        }
+
+        .verify-card-header {
+            background: var(--accent);
+            color: white;
+            padding: 14px 24px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .verify-card-body {
+            padding: 28px 24px;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--upload-border);
+            border-radius: 8px;
+            padding: 36px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            background: var(--input-bg);
+            margin-bottom: 18px;
+            display: block;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: var(--scheme-hover);
+        }
+
+        .upload-area i {
+            font-size: 38px;
+            color: var(--primary);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .upload-area h4 {
+            color: var(--text);
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+
+        .upload-area p {
+            color: var(--text3);
+            font-size: 0.82rem;
+        }
+
+        .file-selected {
+            color: var(--accent);
+            font-weight: 600;
+            margin-top: 8px;
+            font-size: 0.85rem;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .verify-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 0.95rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+            width: 100%;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-family: inherit;
+        }
+
+        .verify-btn:hover {
+            background: var(--primary2);
+            transform: translateY(-1px);
+        }
+
+        .verify-btn:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        #result {
+            margin-top: 20px;
+            display: none;
+        }
+
+        .result-valid {
+            background: var(--green-bg);
+            border: 1px solid var(--green-border);
+            border-left: 5px solid var(--green-border);
+            border-radius: 8px;
+            padding: 20px 24px;
+        }
+
+        .result-invalid {
+            background: var(--red-bg);
+            border: 1px solid var(--red-border);
+            border-left: 5px solid var(--red-border);
+            border-radius: 8px;
+            padding: 20px 24px;
+        }
+
+        .result-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result-title.valid {
+            color: var(--green);
+        }
+
+        .result-title.invalid {
+            color: var(--red);
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .result-item label {
+            font-size: 0.74rem;
+            color: var(--text3);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .result-item span {
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .pdf-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 16px;
+            background: var(--primary);
+            color: white;
+            padding: 9px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .pdf-link:hover {
+            background: var(--primary2);
+        }
+
+        /* ---- SCHEMES ---- */
+        .category-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            background: var(--bg2);
+            border: 1.5px solid var(--border);
+            color: var(--text2);
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .tab-btn.active,
+        .tab-btn:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .schemes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 16px;
+            margin-bottom: 36px;
+        }
+
+        .scheme-card {
+            background: var(--scheme-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 18px;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+        }
+
+        .scheme-card:hover {
+            background: var(--scheme-hover);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: var(--card-shadow);
+        }
+
+        .scheme-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .scheme-icon.blue {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .scheme-icon.green {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .scheme-icon.orange {
+            background: #ffedd5;
+            color: #ea580c;
+        }
+
+        .scheme-icon.purple {
+            background: #f3e8ff;
+            color: #7c3aed;
+        }
+
+        .scheme-icon.red {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .scheme-icon.teal {
+            background: #ccfbf1;
+            color: #0d9488;
+        }
+
+        [data-theme="dark"] .scheme-icon.blue {
+            background: #1e3a5f;
+            color: #93c5fd;
+        }
+
+        [data-theme="dark"] .scheme-icon.green {
+            background: #052e16;
+            color: #4ade80;
+        }
+
+        [data-theme="dark"] .scheme-icon.orange {
+            background: #431407;
+            color: #fdba74;
+        }
+
+        [data-theme="dark"] .scheme-icon.purple {
+            background: #2e1065;
+            color: #c4b5fd;
+        }
+
+        [data-theme="dark"] .scheme-icon.red {
+            background: #3b0a0a;
+            color: #fca5a5;
+        }
+
+        [data-theme="dark"] .scheme-icon.teal {
+            background: #042f2e;
+            color: #5eead4;
+        }
+
+        .scheme-content h4 {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 4px;
+            line-height: 1.3;
+        }
+
+        .scheme-content p {
+            font-size: 0.78rem;
+            color: var(--text3);
+            line-height: 1.5;
+        }
+
+        .scheme-tag {
+            display: inline-block;
+            margin-top: 8px;
+            background: var(--bg3);
+            color: var(--primary);
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        [data-theme="dark"] .scheme-tag {
+            background: #334155;
+            color: #93c5fd;
+        }
+
+        /* ---- STATS ---- */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 36px;
+        }
+
+        .stat-item {
+            background: var(--bg2);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            border-top: 3px solid var(--primary);
+        }
+
+        .stat-num {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        [data-theme="dark"] .stat-num {
+            color: #93c5fd;
+        }
+
+        .stat-label {
+            font-size: 0.78rem;
+            color: var(--text3);
+            margin-top: 4px;
+        }
+
+        /* Stat loading shimmer */
+        .stat-num.loading-shimmer {
+            background: linear-gradient(90deg, var(--bg3) 25%, var(--bg2) 50%, var(--bg3) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 4px;
+            color: transparent !important;
+            display: inline-block;
+            min-width: 60px;
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: 200% 0;
+            }
+
+            100% {
+                background-position: -200% 0;
+            }
+        }
+
+        /* ---- INFO CARDS ---- */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 36px;
+        }
+
+        .info-card {
+            background: var(--bg2);
+            border-radius: 8px;
+            padding: 22px 18px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            border-top: 3px solid var(--accent);
+        }
+
+        .info-card i {
+            font-size: 28px;
+            color: var(--accent);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .info-card h4 {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 6px;
+        }
+
+        .info-card p {
+            font-size: 0.78rem;
+            color: var(--text3);
+            line-height: 1.5;
+        }
+
+        /* ---- NOTICE TICKER (SCROLLING MARQUEE) ---- */
+        .notice-bar {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 6px;
+            padding: 0;
+            margin-bottom: 28px;
+            display: flex;
+            align-items: center;
+            font-size: 0.82rem;
+            overflow: hidden;
+            height: 42px;
+        }
+
+        [data-theme="dark"] .notice-bar {
+            background: #2d2000;
+            border-color: #b45309;
+            color: #fde68a;
+        }
+
+        .notice-label {
+            background: #dc3545;
+            color: white;
+            padding: 0 14px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            white-space: nowrap;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+            z-index: 2;
+        }
+
+        .notice-label i {
+            margin-right: 5px;
+        }
+
+        .ticker-wrapper {
+            flex: 1;
+            overflow: hidden;
+            position: relative;
+            height: 100%;
+            display: flex;
+            align-items: center;
+        }
+
+        .ticker-track {
+            display: flex;
+            white-space: nowrap;
+            animation: ticker-scroll var(--ticker-duration, 30s) linear infinite;
+            will-change: transform;
+        }
+
+        .ticker-track:hover {
+            animation-play-state: paused;
+        }
+
+        .ticker-item {
+            display: inline-flex;
+            align-items: center;
+            padding: 0 30px;
+            color: var(--text2);
+            white-space: nowrap;
+            font-size: 0.82rem;
+            line-height: 1;
+        }
+
+        [data-theme="dark"] .ticker-item {
+            color: #fde68a;
+        }
+
+        .ticker-item .ticker-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #dc3545;
+            margin-right: 10px;
+            flex-shrink: 0;
+        }
+
+        .ticker-item.urgent .ticker-dot {
+            background: #dc3545;
+            animation: pulse-dot 1s ease-in-out infinite;
+        }
+
+        .ticker-item.important .ticker-dot {
+            background: #f59e0b;
+        }
+
+        .ticker-item.normal .ticker-dot {
+            background: #3b82f6;
+        }
+
+        @keyframes pulse-dot {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: scale(1.3);
+            }
+        }
+
+        @keyframes ticker-scroll {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        .ticker-separator {
+            display: inline-block;
+            color: var(--text3);
+            padding: 0 10px;
+            opacity: 0.4;
+        }
+
+        /* No announcements fallback */
+        .ticker-empty {
+            padding: 0 16px;
+            color: var(--text3);
+            font-style: italic;
+        }
+
+        /* ---- FOOTER ---- */
+        .footer {
+            background: var(--footer-bg);
+            color: rgba(255, 255, 255, 0.7);
+            padding: 30px 40px 20px;
+            margin-top: 20px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 24px;
+        }
+
+        .footer-title {
+            color: white;
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+        }
+
+        .footer a {
+            color: rgba(255, 255, 255, 0.65);
+            text-decoration: none;
+            display: block;
+            font-size: 0.8rem;
+            margin-bottom: 6px;
+        }
+
+        .footer a:hover {
+            color: var(--accent);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255, 255, 255, 0.15);
+            padding-top: 16px;
+            text-align: center;
+            font-size: 0.78rem;
+        }
+
+        @media(max-width: 768px) {
+            .gov-bar {
+                padding: 5px 16px;
+                font-size: 10.5px;
+            }
+
+            .header {
+                padding: 12px 16px;
+            }
+
+            .header-title h1 {
+                font-size: 0.95rem;
+            }
+
+            .nav {
+                padding: 0 12px;
+            }
+
+            .hero {
+                padding: 28px 16px;
+            }
+
+            .hero h2 {
+                font-size: 1.35rem;
+            }
+
+            .main {
+                padding: 20px 12px 40px;
+            }
+
+            .stats-bar {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .footer {
+                padding: 24px 16px 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Government Top Bar -->
+    <div class="gov-bar">
+        <span id="govbar-text">🇮🇳 Government of India — Ministry of Education | National Academic Depository</span>
+        <div class="gov-bar-right">
+            <div class="lang-switcher">
+                <button class="lang-btn active" onclick="setLang('en')">EN</button>
+                <button class="lang-btn" onclick="setLang('hi')">हिं</button>
+                <button class="lang-btn" onclick="setLang('mr')">मरा</button>
+            </div>
+            <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">
+                <i class="fas fa-moon"></i> <span id="themeText">Dark</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <div class="header">
+        <div class="header-left">
+            <div class="emblem"><i class="fas fa-landmark"></i></div>
+            <div class="header-title">
+                <h1 id="site-title">BlockVerify — National Certificate Verification Portal</h1>
+                <p id="site-subtitle">Ministry of Education | Government of India | Blockchain Secured | Est. 2024</p>
+            </div>
+        </div>
+        <div class="header-right">
+            <a href="/login.html" class="admin-btn" id="admin-btn">
+                <i class="fas fa-user-shield"></i>
+                <span id="admin-btn-text">University Admin Login</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Nav -->
+    <div class="nav">
+        <a href="/" class="active" id="nav-home">Home</a>
+        <a href="/student.html" id="nav-verify">Verify Certificate</a>
+        <a href="/degrees.html" id="nav-degrees">Issued Degrees</a>
+        <a href="/blockchain.html" id="nav-blockchain">Blockchain Records</a>
+        <a href="/institutions.html" id="nav-inst">Institutions</a>
+    </div>
+
+    <!-- Hero -->
+    <div class="hero">
+        <div class="hero-content">
+            <h2 id="hero-title">🎓 Degree Certificate Verification Portal</h2>
+            <p id="hero-subtitle">Blockchain technology se secured — Apna certificate upload karke turant verify karo.
+                Instant, tamper-proof, government verified.</p>
+            <div class="hero-badges">
+                <span class="hero-badge"><i class="fas fa-shield-alt"></i> <span id="badge1">Blockchain
+                        Secured</span></span>
+                <span class="hero-badge"><i class="fas fa-bolt"></i> <span id="badge2">Instant
+                        Verification</span></span>
+                <span class="hero-badge"><i class="fas fa-university"></i> <span id="badge3">University
+                        Verified</span></span>
+                <span class="hero-badge"><i class="fas fa-globe"></i> <span id="badge4">Pan India Valid</span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main -->
+    <div class="main">
+
+        <!-- Notice Ticker Bar -->
+        <div class="notice-bar">
+            <div class="notice-label" id="notice-label">
+                <i class="fas fa-bullhorn"></i> <span>LIVE</span>
+            </div>
+            <div class="ticker-wrapper">
+                <div class="ticker-track" id="tickerTrack">
+                    <span class="ticker-empty" id="ticker-loading">Loading announcements...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats (Dynamic) -->
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-num loading-shimmer" id="stat1-num">--</div>
+                <div class="stat-label" id="stat1-label">Certificates Issued</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-num loading-shimmer" id="stat2-num">--</div>
+                <div class="stat-label" id="stat2-label">Registered Universities</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-num loading-shimmer" id="stat3-num">--</div>
+                <div class="stat-label" id="stat3-label">Verification Accuracy</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-num loading-shimmer" id="stat4-num">--</div>
+                <div class="stat-label" id="stat4-label">Fake Certificates Detected</div>
+            </div>
+        </div>
+
+        <!-- Verify Card -->
+        <div class="verify-card">
+            <div class="verify-card-header">
+                <i class="fas fa-search"></i>
+                <span id="verify-header">Certificate Verification</span>
+            </div>
+            <div class="verify-card-body">
+                <p style="color:var(--text3); font-size:0.88rem; margin-bottom:20px;" id="verify-desc">
+                    Apna original degree certificate upload karo. System automatically blockchain pe verify karega aur
+                    turant result batayega.
+                </p>
+
+                <label for="file" class="upload-area" id="uploadArea">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <h4 id="upload-title">Certificate Upload Karo</h4>
+                    <p id="upload-desc">PDF, JPG, PNG — Max 10MB</p>
+                    <div class="file-selected" id="fileName"></div>
+                </label>
+                <input type="file" id="file" accept=".pdf,.png,.jpg,.jpeg" onchange="showFileName()">
+
+                <button class="verify-btn" onclick="verifyCertificate()" id="verifyBtn">
+                    <i class="fas fa-shield-alt"></i>
+                    <span id="verify-btn-text">Verify Certificate</span>
+                </button>
+                <div id="result"></div>
+            </div>
+        </div>
+
+        <!-- How it works -->
+        <div class="info-grid">
+            <div class="info-card">
+                <i class="fas fa-upload"></i>
+                <h4 id="how1-title">Step 1 — Upload Karo</h4>
+                <p id="how1-desc">Apna original degree certificate PDF ya image upload karo</p>
+            </div>
+            <div class="info-card">
+                <i class="fas fa-link"></i>
+                <h4 id="how2-title">Step 2 — Blockchain Check</h4>
+                <p id="how2-desc">System automatically certificate ka hash blockchain pe verify karta hai</p>
+            </div>
+            <div class="info-card">
+                <i class="fas fa-check-circle"></i>
+                <h4 id="how3-title">Step 3 — Result Milta Hai</h4>
+                <p id="how3-desc">Valid ya Invalid — turant pata chalega student ka naam, course aur issue date ke saath
+                </p>
+            </div>
+        </div>
+
+        <!-- Schemes Section -->
+        <div class="section-title">
+            <i class="fas fa-graduation-cap"></i>
+            <span id="schemes-title">Education Schemes & Programs</span>
+        </div>
+
+        <!-- Category Tabs -->
+        <div class="category-tabs">
+            <button class="tab-btn active" onclick="filterSchemes('all')" id="tab-all">All</button>
+            <button class="tab-btn" onclick="filterSchemes('btech')" id="tab-btech">B.Tech / Engineering</button>
+            <button class="tab-btn" onclick="filterSchemes('diploma')" id="tab-diploma">Diploma</button>
+            <button class="tab-btn" onclick="filterSchemes('medical')" id="tab-medical">Medical / Pharma</button>
+            <button class="tab-btn" onclick="filterSchemes('arts')" id="tab-arts">Arts & Commerce</button>
+            <button class="tab-btn" onclick="filterSchemes('skill')" id="tab-skill">Skill Development</button>
+            <button class="tab-btn" onclick="filterSchemes('scholarship')" id="tab-scholarship">Scholarships</button>
+        </div>
+
+        <div class="schemes-grid" id="schemesGrid"></div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <div class="footer-grid">
+            <div>
+                <div class="footer-title" id="footer-about-title">About BlockVerify</div>
+                <p style="font-size:0.8rem; line-height:1.6;" id="footer-about-text">
+                    BlockVerify is India's National Blockchain-based Certificate Verification Portal.
+                    It ensures tamper-proof storage and instant verification of academic credentials
+                    across all registered universities and institutions.
+                </p>
+            </div>
+            <div>
+                <div class="footer-title" id="footer-links-title">Quick Links</div>
+                <a href="/student.html" id="fl1">Verify Certificate</a>
+                <a href="/degrees.html" id="fl2">Issued Degrees</a>
+                <a href="/institutions.html" id="fl3">Registered Institutions</a>
+                <a href="/blockchain.html" id="fl4">Blockchain Records</a>
+            </div>
+            <div>
+                <div class="footer-title" id="footer-contact-title">Contact</div>
+                <a href="#">helpdesk@blockverify.gov.in</a>
+                <a href="#">1800-XXX-XXXX (Toll Free)</a>
+                <a href="#" id="fl5">Privacy Policy</a>
+                <a href="#" id="fl6">Terms of Use</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p id="footer-copy">© 2026 BlockVerify — National Certificate Verification Portal | Ministry of Education,
+                Government of India</p>
+            <p style="margin-top:4px; opacity:0.6;" id="footer-tech">Powered by Ethereum Blockchain Technology | Best
+                viewed in Chrome, Firefox, Edge</p>
+        </div>
+    </div>
+
+    <script>
+        // ===================== DATA =====================
+
+        const schemes = [
+            { id: 's1', cat: 'btech', icon: 'blue', fa: 'fa-microchip', title_en: 'AICTE – B.Tech Approval Portal', title_hi: 'AICTE – बी.टेक अनुमोदन पोर्टल', title_mr: 'AICTE – बी.टेक मंजुरी पोर्टल', desc_en: 'All India Council for Technical Education portal for B.Tech programs', desc_hi: 'तकनीकी शिक्षा के लिए अखिल भारतीय परिषद का बी.टेक पोर्टल', desc_mr: 'तांत्रिक शिक्षणासाठी अखिल भारतीय परिषदेचे बी.टेक पोर्टल', tag: 'B.Tech', url: 'https://www.aicte-india.org' },
+            { id: 's2', cat: 'btech', icon: 'green', fa: 'fa-laptop-code', title_en: 'NPTEL – Free Engineering Courses', title_hi: 'NPTEL – मुफ्त इंजीनियरिंग कोर्स', title_mr: 'NPTEL – मोफत अभियांत्रिकी अभ्यासक्रम', desc_en: 'Free online courses from IITs and IISc for engineering students', desc_hi: 'इंजीनियरिंग छात्रों के लिए IIT और IISc से मुफ्त कोर्स', desc_mr: 'अभियांत्रिकी विद्यार्थ्यांसाठी IIT आणि IISc चे मोफत अभ्यासक्रम', tag: 'B.Tech', url: 'https://nptel.ac.in' },
+            { id: 's3', cat: 'btech', icon: 'purple', fa: 'fa-rocket', title_en: 'PMRF – Prime Minister Research Fellowship', title_hi: 'PMRF – प्रधानमंत्री शोध फेलोशिप', title_mr: 'PMRF – पंतप्रधान संशोधन फेलोशिप', desc_en: 'Fellowship for B.Tech graduates to pursue PhD at IITs/IISc', desc_hi: 'IIT/IISc में PhD के लिए B.Tech स्नातकों को फेलोशिप', desc_mr: 'IIT/IISc मध्ये PhD साठी B.Tech पदवीधरांना फेलोशिप', tag: 'B.Tech', url: 'https://pmrf.in' },
+            { id: 's4', cat: 'diploma', icon: 'orange', fa: 'fa-tools', title_en: 'NCVT – National Council for Vocational Training', title_hi: 'NCVT – राष्ट्रीय व्यावसायिक प्रशिक्षण परिषद', title_mr: 'NCVT – राष्ट्रीय व्यावसायिक प्रशिक्षण परिषद', desc_en: 'Official diploma & ITI certificate verification portal', desc_hi: 'आधिकारिक डिप्लोमा और ITI प्रमाणपत्र सत्यापन पोर्टल', desc_mr: 'अधिकृत डिप्लोमा आणि ITI प्रमाणपत्र पडताळणी पोर्टल', tag: 'Diploma', url: 'https://ncvtmis.gov.in' },
+            { id: 's5', cat: 'diploma', icon: 'teal', fa: 'fa-industry', title_en: 'DGET – Directorate General of Training', title_hi: 'DGET – प्रशिक्षण महानिदेशालय', title_mr: 'DGET – प्रशिक्षण महासंचालनालय', desc_en: 'Government portal for industrial training and diploma courses', desc_hi: 'औद्योगिक प्रशिक्षण और डिप्लोमा कोर्स के लिए सरकारी पोर्टल', desc_mr: 'औद्योगिक प्रशिक्षण आणि डिप्लोमा अभ्यासक्रमांसाठी सरकारी पोर्टल', tag: 'Diploma', url: 'https://dget.gov.in' },
+            { id: 's6', cat: 'diploma', icon: 'blue', fa: 'fa-certificate', title_en: 'SBTE – State Board of Technical Education', title_hi: 'SBTE – राज्य तकनीकी शिक्षा बोर्ड', title_mr: 'SBTE – राज्य तांत्रिक शिक्षण मंडळ', desc_en: 'State board for polytechnic diploma certificates', desc_hi: 'पॉलिटेक्निक डिप्लोमा प्रमाणपत्रों के लिए राज्य बोर्ड', desc_mr: 'पॉलिटेक्निक डिप्लोमा प्रमाणपत्रांसाठी राज्य मंडळ', tag: 'Diploma', url: 'https://msbte.org.in' },
+            { id: 's7', cat: 'medical', icon: 'red', fa: 'fa-heartbeat', title_en: 'NMC – National Medical Commission', title_hi: 'NMC – राष्ट्रीय चिकित्सा आयोग', title_mr: 'NMC – राष्ट्रीय वैद्यकीय आयोग', desc_en: 'MBBS, MD degree verification and doctor registration portal', desc_hi: 'MBBS, MD डिग्री सत्यापन और डॉक्टर पंजीकरण पोर्टल', desc_mr: 'MBBS, MD पदवी पडताळणी आणि डॉक्टर नोंदणी पोर्टल', tag: 'Medical', url: 'https://www.nmc.org.in' },
+            { id: 's8', cat: 'medical', icon: 'green', fa: 'fa-pills', title_en: 'PCI – Pharmacy Council of India', title_hi: 'PCI – भारतीय फार्मेसी परिषद', title_mr: 'PCI – भारतीय फार्मसी परिषद', desc_en: 'Pharmacy degree & D.Pharm certificate verification', desc_hi: 'फार्मेसी डिग्री और D.Pharm प्रमाणपत्र सत्यापन', desc_mr: 'फार्मसी पदवी आणि D.Pharm प्रमाणपत्र पडताळणी', tag: 'Medical', url: 'https://www.pci.nic.in' },
+            { id: 's9', cat: 'arts', icon: 'purple', fa: 'fa-book', title_en: 'UGC – University Grants Commission', title_hi: 'UGC – विश्वविद्यालय अनुदान आयोग', title_mr: 'UGC – विद्यापीठ अनुदान आयोग', desc_en: 'BA, BCom, BSc degree recognition and university approval', desc_hi: 'BA, BCom, BSc डिग्री मान्यता और विश्वविद्यालय अनुमोदन', desc_mr: 'BA, BCom, BSc पदवी मान्यता आणि विद्यापीठ मंजुरी', tag: 'Arts & Commerce', url: 'https://www.ugc.gov.in' },
+            { id: 's10', cat: 'arts', icon: 'orange', fa: 'fa-chart-bar', title_en: 'ICAI – Chartered Accountancy Portal', title_hi: 'ICAI – चार्टर्ड अकाउंटेंसी पोर्टल', title_mr: 'ICAI – चार्टर्ड अकाउंटन्सी पोर्टल', desc_en: 'CA Foundation, Intermediate and Final certificate verification', desc_hi: 'CA Foundation, Intermediate और Final प्रमाणपत्र सत्यापन', desc_mr: 'CA Foundation, Intermediate आणि Final प्रमाणपत्र पडताळणी', tag: 'Commerce', url: 'https://www.icai.org' },
+            { id: 's11', cat: 'skill', icon: 'teal', fa: 'fa-hands', title_en: 'PMKVY – Pradhan Mantri Kaushal Vikas Yojana', title_hi: 'PMKVY – प्रधानमंत्री कौशल विकास योजना', title_mr: 'PMKVY – पंतप्रधान कौशल विकास योजना', desc_en: 'Free skill development training with government certificate', desc_hi: 'सरकारी प्रमाणपत्र के साथ मुफ्त कौशल विकास प्रशिक्षण', desc_mr: 'सरकारी प्रमाणपत्रासह मोफत कौशल विकास प्रशिक्षण', tag: 'Skill', url: 'https://pmkvyofficial.org' },
+            { id: 's12', cat: 'skill', icon: 'blue', fa: 'fa-code', title_en: 'NASSCOM – IT Skill Certification', title_hi: 'NASSCOM – IT कौशल प्रमाणन', title_mr: 'NASSCOM – IT कौशल प्रमाणन', desc_en: 'IT industry skill certification for fresh graduates', desc_hi: 'नए स्नातकों के लिए IT उद्योग कौशल प्रमाणन', desc_mr: 'नवीन पदवीधरांसाठी IT उद्योग कौशल प्रमाणन', tag: 'Skill', url: 'https://nasscom.in' },
+            { id: 's13', cat: 'skill', icon: 'green', fa: 'fa-leaf', title_en: 'NIOS – National Institute of Open Schooling', title_hi: 'NIOS – राष्ट्रीय मुक्त विद्यालय संस्थान', title_mr: 'NIOS – राष्ट्रीय मुक्त शालेय संस्था', desc_en: 'Open learning certificates and vocational courses', desc_hi: 'मुक्त शिक्षा प्रमाणपत्र और व्यावसायिक कोर्स', desc_mr: 'मुक्त शिक्षण प्रमाणपत्रे आणि व्यावसायिक अभ्यासक्रम', tag: 'Skill', url: 'https://www.nios.ac.in' },
+            { id: 's14', cat: 'scholarship', icon: 'orange', fa: 'fa-award', title_en: 'NSP – National Scholarship Portal', title_hi: 'NSP – राष्ट्रीय छात्रवृत्ति पोर्टल', title_mr: 'NSP – राष्ट्रीय शिष्यवृत्ती पोर्टल', desc_en: 'All government scholarships at one place for all students', desc_hi: 'सभी छात्रों के लिए एक जगह पर सभी सरकारी छात्रवृत्तियां', desc_mr: 'सर्व विद्यार्थ्यांसाठी एकाच ठिकाणी सर्व सरकारी शिष्यवृत्ती', tag: 'Scholarship', url: 'https://scholarships.gov.in' },
+            { id: 's15', cat: 'scholarship', icon: 'purple', fa: 'fa-hand-holding-heart', title_en: 'Vidyalakshmi – Education Loan Portal', title_hi: 'विद्यालक्ष्मी – शिक्षा ऋण पोर्टल', title_mr: 'विद्यालक्ष्मी – शिक्षण कर्ज पोर्टल', desc_en: 'Single window for education loans from all banks', desc_hi: 'सभी बैंकों से शिक्षा ऋण के लिए एकल खिड़की', desc_mr: 'सर्व बँकांकडून शिक्षण कर्जासाठी एकल खिडकी', tag: 'Scholarship', url: 'https://www.vidyalakshmi.co.in' },
+            { id: 's16', cat: 'scholarship', icon: 'red', fa: 'fa-star', title_en: 'Mahadbt – Maharashtra Scholarship Portal', title_hi: 'Mahadbt – महाराष्ट्र छात्रवृत्ति पोर्टल', title_mr: 'Mahadbt – महाराष्ट्र शिष्यवृत्ती पोर्टल', desc_en: 'All Maharashtra government scholarships for students', desc_hi: 'छात्रों के लिए सभी महाराष्ट्र सरकार की छात्रवृत्तियां', desc_mr: 'विद्यार्थ्यांसाठी सर्व महाराष्ट्र सरकारी शिष्यवृत्ती', tag: 'Scholarship', url: 'https://mahadbt.maharashtra.gov.in' },
+        ];
+
+        // ===================== TRANSLATIONS =====================
+        const translations = {
+            en: {
+                'govbar-text': '🇮🇳 Government of India — Ministry of Education | National Academic Depository',
+                'site-title': 'BlockVerify — National Certificate Verification Portal',
+                'site-subtitle': 'Ministry of Education | Government of India | Blockchain Secured | Est. 2024',
+                'admin-btn-text': 'University Admin Login',
+                'nav-home': 'Home', 'nav-verify': 'Verify Certificate', 'nav-degrees': 'Issued Degrees',
+                'nav-blockchain': 'Blockchain Records', 'nav-inst': 'Institutions',
+                'hero-title': '🎓 Degree Certificate Verification Portal',
+                'hero-subtitle': 'Blockchain technology se secured — Upload your certificate and verify instantly.',
+                'badge1': 'Blockchain Secured', 'badge2': 'Instant Verification', 'badge3': 'University Verified', 'badge4': 'Pan India Valid',
+                'stat1-label': 'Certificates Issued', 'stat2-label': 'Registered Universities',
+                'stat3-label': 'Verification Accuracy', 'stat4-label': 'Fake Certificates Detected',
+                'verify-header': 'Certificate Verification',
+                'verify-desc': 'Upload your original degree certificate. System will automatically verify on blockchain and show instant result.',
+                'upload-title': 'Upload Certificate', 'upload-desc': 'PDF, JPG, PNG — Max 10MB',
+                'verify-btn-text': 'Verify Certificate',
+                'how1-title': 'Step 1 — Upload', 'how1-desc': 'Upload your original degree certificate PDF or image',
+                'how2-title': 'Step 2 — Blockchain Check', 'how2-desc': 'System automatically verifies certificate hash on blockchain',
+                'how3-title': 'Step 3 — Get Result', 'how3-desc': 'Valid or Invalid — instant result with student name, course and issue date',
+                'schemes-title': 'Education Schemes & Programs',
+                'tab-all': 'All', 'tab-btech': 'B.Tech / Engineering', 'tab-diploma': 'Diploma',
+                'tab-medical': 'Medical / Pharma', 'tab-arts': 'Arts & Commerce',
+                'tab-skill': 'Skill Development', 'tab-scholarship': 'Scholarships',
+                'footer-about-title': 'About BlockVerify',
+                'footer-about-text': "BlockVerify is India's National Blockchain-based Certificate Verification Portal. It ensures tamper-proof storage and instant verification of academic credentials.",
+                'footer-links-title': 'Quick Links', 'footer-contact-title': 'Contact',
+                'fl1': 'Verify Certificate', 'fl2': 'Issued Degrees', 'fl3': 'Registered Institutions', 'fl4': 'Blockchain Records',
+                'fl5': 'Privacy Policy', 'fl6': 'Terms of Use',
+                'footer-copy': '© 2026 BlockVerify — National Certificate Verification Portal | Ministry of Education, Government of India',
+                'footer-tech': 'Powered by Ethereum Blockchain Technology | Best viewed in Chrome, Firefox, Edge',
+                'result-valid-title': '✅ Certificate Valid — Blockchain Verified!',
+                'result-invalid-title': '❌ Certificate is NOT Valid!',
+                'result-invalid-msg': 'This certificate is NOT registered on blockchain. It may be a FAKE certificate or not issued by a registered university. If you believe it is genuine, contact your university.',
+                'result-label-student': 'Student Name', 'result-label-course': 'Course / Degree',
+                'result-label-date': 'Issue Date', 'result-label-tx': 'Transaction Hash',
+                'result-pdf': 'View Certificate PDF',
+                'verifying-text': 'Verifying on blockchain...',
+            },
+            hi: {
+                'govbar-text': '🇮🇳 भारत सरकार — शिक्षा मंत्रालय | राष्ट्रीय शैक्षणिक भंडार',
+                'site-title': 'ब्लॉकवेरिफाई — राष्ट्रीय प्रमाणपत्र सत्यापन पोर्टल',
+                'site-subtitle': 'शिक्षा मंत्रालय | भारत सरकार | ब्लॉकचेन सुरक्षित | स्थापना 2024',
+                'admin-btn-text': 'विश्वविद्यालय एडमिन लॉगिन',
+                'nav-home': 'होम', 'nav-verify': 'प्रमाणपत्र सत्यापन', 'nav-degrees': 'जारी डिग्री',
+                'nav-blockchain': 'ब्लॉकचेन रिकॉर्ड', 'nav-inst': 'संस्थाएं',
+                'hero-title': '🎓 डिग्री प्रमाणपत्र सत्यापन पोर्टल',
+                'hero-subtitle': 'ब्लॉकचेन तकनीक से सुरक्षित — अपना प्रमाणपत्र अपलोड करें और तुरंत सत्यापित करें।',
+                'badge1': 'ब्लॉकचेन सुरक्षित', 'badge2': 'तत्काल सत्यापन', 'badge3': 'विश्वविद्यालय सत्यापित', 'badge4': 'पूरे भारत में मान्य',
+                'stat1-label': 'जारी प्रमाणपत्र', 'stat2-label': 'पंजीकृत विश्वविद्यालय',
+                'stat3-label': 'सत्यापन सटीकता', 'stat4-label': 'नकली प्रमाणपत्र पकड़े',
+                'verify-header': 'प्रमाणपत्र सत्यापन',
+                'verify-desc': 'अपना मूल डिग्री प्रमाणपत्र अपलोड करें। सिस्टम स्वचालित रूप से ब्लॉकचेन पर सत्यापित करेगा।',
+                'upload-title': 'प्रमाणपत्र अपलोड करें', 'upload-desc': 'PDF, JPG, PNG — अधिकतम 10MB',
+                'verify-btn-text': 'प्रमाणपत्र सत्यापित करें',
+                'how1-title': 'चरण 1 — अपलोड करें', 'how1-desc': 'अपना मूल डिग्री प्रमाणपत्र PDF या इमेज अपलोड करें',
+                'how2-title': 'चरण 2 — ब्लॉकचेन जांच', 'how2-desc': 'सिस्टम स्वचालित रूप से ब्लॉकचेन पर हैश सत्यापित करता है',
+                'how3-title': 'चरण 3 — परिणाम', 'how3-desc': 'वैध या अमान्य — छात्र के नाम, कोर्स और तारीख के साथ तुरंत परिणाम',
+                'schemes-title': 'शिक्षा योजनाएं और कार्यक्रम',
+                'tab-all': 'सभी', 'tab-btech': 'बी.टेक / इंजीनियरिंग', 'tab-diploma': 'डिप्लोमा',
+                'tab-medical': 'मेडिकल / फार्मा', 'tab-arts': 'कला और वाणिज्य',
+                'tab-skill': 'कौशल विकास', 'tab-scholarship': 'छात्रवृत्ति',
+                'footer-about-title': 'ब्लॉकवेरिफाई के बारे में',
+                'footer-about-text': 'ब्लॉकवेरिफाई भारत का राष्ट्रीय ब्लॉकचेन-आधारित प्रमाणपत्र सत्यापन पोर्टल है।',
+                'footer-links-title': 'त्वरित लिंक', 'footer-contact-title': 'संपर्क',
+                'fl1': 'प्रमाणपत्र सत्यापन', 'fl2': 'जारी डिग्री', 'fl3': 'पंजीकृत संस्थाएं', 'fl4': 'ब्लॉकचेन रिकॉर्ड',
+                'fl5': 'गोपनीयता नीति', 'fl6': 'उपयोग की शर्तें',
+                'footer-copy': '© 2026 ब्लॉकवेरिफाई — राष्ट्रीय प्रमाणपत्र सत्यापन पोर्टल | शिक्षा मंत्रालय, भारत सरकार',
+                'footer-tech': 'एथेरियम ब्लॉकचेन तकनीक द्वारा संचालित',
+                'result-valid-title': '✅ प्रमाणपत्र वैध है — ब्लॉकचेन सत्यापित!',
+                'result-invalid-title': '❌ प्रमाणपत्र वैध नहीं है!',
+                'result-invalid-msg': 'यह प्रमाणपत्र ब्लॉकचेन पर पंजीकृत नहीं है। यह नकली हो सकता है।',
+                'result-label-student': 'छात्र का नाम', 'result-label-course': 'कोर्स / डिग्री',
+                'result-label-date': 'जारी तिथि', 'result-label-tx': 'ट्रांज़ैक्शन हैश',
+                'result-pdf': 'प्रमाणपत्र PDF देखें',
+                'verifying-text': 'ब्लॉकचेन पर सत्यापित हो रहा है...',
+            },
+            mr: {
+                'govbar-text': '🇮🇳 भारत सरकार — शिक्षण मंत्रालय | राष्ट्रीय शैक्षणिक भांडार',
+                'site-title': 'ब्लॉकव्हेरिफाय — राष्ट्रीय प्रमाणपत्र पडताळणी पोर्टल',
+                'site-subtitle': 'शिक्षण मंत्रालय | भारत सरकार | ब्लॉकचेन सुरक्षित | स्थापना 2024',
+                'admin-btn-text': 'विद्यापीठ प्रशासक लॉगिन',
+                'nav-home': 'मुखपृष्ठ', 'nav-verify': 'प्रमाणपत्र पडताळणी', 'nav-degrees': 'जारी पदव्या',
+                'nav-blockchain': 'ब्लॉकचेन नोंदी', 'nav-inst': 'संस्था',
+                'hero-title': '🎓 पदवी प्रमाणपत्र पडताळणी पोर्टल',
+                'hero-subtitle': 'ब्लॉकचेन तंत्रज्ञानाने सुरक्षित — आपले प्रमाणपत्र अपलोड करा आणि तात्काळ पडताळणी करा.',
+                'badge1': 'ब्लॉकचेन सुरक्षित', 'badge2': 'तात्काळ पडताळणी', 'badge3': 'विद्यापीठ पडताळलेले', 'badge4': 'संपूर्ण भारतात वैध',
+                'stat1-label': 'जारी प्रमाणपत्रे', 'stat2-label': 'नोंदणीकृत विद्यापीठे',
+                'stat3-label': 'पडताळणी अचूकता', 'stat4-label': 'बनावट प्रमाणपत्रे आढळली',
+                'verify-header': 'प्रमाणपत्र पडताळणी',
+                'verify-desc': 'आपले मूळ पदवी प्रमाणपत्र अपलोड करा. सिस्टम आपोआप ब्लॉकचेनवर पडताळणी करेल.',
+                'upload-title': 'प्रमाणपत्र अपलोड करा', 'upload-desc': 'PDF, JPG, PNG — कमाल 10MB',
+                'verify-btn-text': 'प्रमाणपत्र पडताळा',
+                'how1-title': 'पायरी 1 — अपलोड करा', 'how1-desc': 'आपले मूळ पदवी प्रमाणपत्र PDF किंवा प्रतिमा अपलोड करा',
+                'how2-title': 'पायरी 2 — ब्लॉकचेन तपासणी', 'how2-desc': 'सिस्टम आपोआप ब्लॉकचेनवर हॅश पडताळते',
+                'how3-title': 'पायरी 3 — निकाल मिळतो', 'how3-desc': 'वैध किंवा अवैध — विद्यार्थ्याचे नाव, कोर्स आणि तारखेसह तात्काळ निकाल',
+                'schemes-title': 'शिक्षण योजना आणि कार्यक्रम',
+                'tab-all': 'सर्व', 'tab-btech': 'बी.टेक / अभियांत्रिकी', 'tab-diploma': 'डिप्लोमा',
+                'tab-medical': 'वैद्यकीय / फार्मा', 'tab-arts': 'कला आणि वाणिज्य',
+                'tab-skill': 'कौशल्य विकास', 'tab-scholarship': 'शिष्यवृत्ती',
+                'footer-about-title': 'ब्लॉकव्हेरिफायबद्दल',
+                'footer-about-text': 'ब्लॉकव्हेरिफाय हे भारताचे राष्ट्रीय ब्लॉकचेन-आधारित प्रमाणपत्र पडताळणी पोर्टल आहे.',
+                'footer-links-title': 'त्वरित दुवे', 'footer-contact-title': 'संपर्क',
+                'fl1': 'प्रमाणपत्र पडताळणी', 'fl2': 'जारी पदव्या', 'fl3': 'नोंदणीकृत संस्था', 'fl4': 'ब्लॉकचेन नोंदी',
+                'fl5': 'गोपनीयता धोरण', 'fl6': 'वापराच्या अटी',
+                'footer-copy': '© 2026 ब्लॉकव्हेरिफाय — राष्ट्रीय प्रमाणपत्र पडताळणी पोर्टल | शिक्षण मंत्रालय, भारत सरकार',
+                'footer-tech': 'इथेरियम ब्लॉकचेन तंत्रज्ञानाद्वारे संचालित',
+                'result-valid-title': '✅ प्रमाणपत्र वैध आहे — ब्लॉकचेन पडताळलेले!',
+                'result-invalid-title': '❌ प्रमाणपत्र वैध नाही!',
+                'result-invalid-msg': 'हे प्रमाणपत्र ब्लॉकचेनवर नोंदणीकृत नाही. हे बनावट असू शकते.',
+                'result-label-student': 'विद्यार्थ्याचे नाव', 'result-label-course': 'कोर्स / पदवी',
+                'result-label-date': 'जारी तारीख', 'result-label-tx': 'व्यवहार हॅश',
+                'result-pdf': 'प्रमाणपत्र PDF पहा',
+                'verifying-text': 'ब्लॉकचेनवर पडताळणी होत आहे...',
+            }
+        };
+
+        let currentLang = 'en';
+        let currentTheme = 'light';
+        let currentCat = 'all';
+        let announcementsData = [];
+
+        // ===================== LANGUAGE =====================
+        function setLang(lang) {
+            currentLang = lang;
+            document.documentElement.setAttribute('data-lang', lang);
+            document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector(`.lang-btn[onclick="setLang('${lang}')"]`).classList.add('active');
+
+            const t = translations[lang];
+            Object.keys(t).forEach(key => {
+                const el = document.getElementById(key);
+                if (el) el.textContent = t[key];
+            });
+            renderSchemes();
+            renderTicker(); // Re-render ticker in new language
+        }
+
+        // ===================== THEME =====================
+        function toggleTheme() {
+            currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            const btn = document.getElementById('themeBtn');
+            if (currentTheme === 'dark') {
+                btn.innerHTML = '<i class="fas fa-sun"></i> <span id="themeText">Light</span>';
+            } else {
+                btn.innerHTML = '<i class="fas fa-moon"></i> <span id="themeText">Dark</span>';
+            }
+        }
+
+        // ===================== DYNAMIC STATS =====================
+        async function loadPublicStats() {
+            try {
+                const res = await fetch('/api/public/stats');
+                const data = await res.json();
+
+                if (data.success) {
+                    // Animate numbers
+                    animateNumber('stat1-num', data.totalCertificates, '+');
+                    animateNumber('stat2-num', data.totalInstitutions, '');
+                    animateAccuracy('stat3-num', data.verificationAccuracy);
+                    animateNumber('stat4-num', data.fakeCertificates, '');
+                } else {
+                    setStatsFallback();
+                }
+            } catch (err) {
+                console.error('Stats load error:', err);
+                setStatsFallback();
+            }
+        }
+
+        function animateNumber(elementId, target, suffix) {
+            const el = document.getElementById(elementId);
+            el.classList.remove('loading-shimmer');
+            const targetNum = parseInt(target) || 0;
+
+            if (targetNum === 0) {
+                el.textContent = '0' + suffix;
+                return;
+            }
+
+            let current = 0;
+            const increment = Math.ceil(targetNum / 40);
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= targetNum) {
+                    current = targetNum;
+                    clearInterval(timer);
+                }
+                el.textContent = current.toLocaleString('en-IN') + suffix;
+            }, 30);
+        }
+
+        function animateAccuracy(elementId, target) {
+            const el = document.getElementById(elementId);
+            el.classList.remove('loading-shimmer');
+            const targetNum = parseFloat(target) || 0;
+
+            if (targetNum === 0) {
+                el.textContent = '0%';
+                return;
+            }
+
+            let current = 0;
+            const increment = targetNum / 40;
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= targetNum) {
+                    current = targetNum;
+                    clearInterval(timer);
+                }
+                el.textContent = current.toFixed(1) + '%';
+            }, 30);
+        }
+
+        function setStatsFallback() {
+            ['stat1-num', 'stat2-num', 'stat3-num', 'stat4-num'].forEach(id => {
+                const el = document.getElementById(id);
+                el.classList.remove('loading-shimmer');
+                el.textContent = '--';
+            });
+        }
+
+        // ===================== SCROLLING TICKER =====================
+        async function loadAnnouncements() {
+            try {
+                const res = await fetch('/api/announcements');
+                const data = await res.json();
+
+                if (data.success && data.announcements.length > 0) {
+                    announcementsData = data.announcements;
+                } else {
+                    // Default announcements if none in DB
+                    announcementsData = [
+                        { message: '📢 All universities are requested to upload degree certificates before 31st May 2026. Helpdesk: helpdesk@blockverify.gov.in', message_hi: '📢 सभी विश्वविद्यालयों से अनुरोध है कि 31 मई 2026 से पहले डिग्री प्रमाणपत्र अपलोड करें।', message_mr: '📢 सर्व विद्यापीठांना विनंती आहे की 31 मे 2026 पूर्वी पदवी प्रमाणपत्रे अपलोड करावीत.', priority: 'important' },
+                        { message: '🔒 BlockVerify Portal is now secured with Ethereum Blockchain — All records are tamper-proof', message_hi: '🔒 ब्लॉकवेरिफाई पोर्टल अब एथेरियम ब्लॉकचेन से सुरक्षित है', message_mr: '🔒 ब्लॉकव्हेरिफाय पोर्टल आता इथेरियम ब्लॉकचेनने सुरक्षित आहे', priority: 'normal' },
+                        { message: '🏫 500+ new colleges registered this month — Certificate verification is now faster than ever', message_hi: '🏫 इस महीने 500+ नए कॉलेज पंजीकृत — सत्यापन अब पहले से तेज़', message_mr: '🏫 या महिन्यात 500+ नवीन महाविद्यालये नोंदणीकृत — पडताळणी आता पूर्वीपेक्षा जलद', priority: 'normal' },
+                        { message: '⚡ New Feature: QR Code scanning for instant certificate verification is now live!', message_hi: '⚡ नई सुविधा: QR कोड स्कैनिंग से तत्काल सत्यापन अब उपलब्ध!', message_mr: '⚡ नवीन वैशिष्ट्य: QR कोड स्कॅनिंगद्वारे तात्काळ पडताळणी आता उपलब्ध!', priority: 'normal' },
+                    ];
+                }
+
+                renderTicker();
+            } catch (err) {
+                console.error('Announcements load error:', err);
+                // Fallback
+                announcementsData = [
+                    { message: '📢 All universities are requested to upload degree certificates before 31st May 2026.', message_hi: '📢 सभी विश्वविद्यालयों से अनुरोध है कि 31 मई 2026 से पहले प्रमाणपत्र अपलोड करें।', message_mr: '📢 सर्व विद्यापीठांना विनंती आहे की 31 मे 2026 पूर्वी प्रमाणपत्रे अपलोड करावीत.', priority: 'important' }
+                ];
+                renderTicker();
+            }
+        }
+
+        function renderTicker() {
+            const track = document.getElementById('tickerTrack');
+
+            if (announcementsData.length === 0) {
+                track.innerHTML = '<span class="ticker-empty">No announcements at this time.</span>';
+                return;
+            }
+
+            // Build items for current language
+            let itemsHtml = '';
+            announcementsData.forEach(a => {
+                let msg = a.message; // default English
+                if (currentLang === 'hi' && a.message_hi) msg = a.message_hi;
+                if (currentLang === 'mr' && a.message_mr) msg = a.message_mr;
+                const priority = a.priority || 'normal';
+
+                itemsHtml += `<span class="ticker-item ${priority}"><span class="ticker-dot"></span>${msg}</span>`;
+                itemsHtml += `<span class="ticker-separator">★</span>`;
+            });
+
+            // Duplicate for seamless loop
+            track.innerHTML = itemsHtml + itemsHtml;
+
+            // Adjust speed based on content length
+            const totalItems = announcementsData.length;
+            const duration = Math.max(20, totalItems * 10); // more items = slower
+            track.style.setProperty('--ticker-duration', duration + 's');
+            track.parentElement.style.setProperty('--ticker-duration', duration + 's');
+            track.style.animationDuration = duration + 's';
+        }
+
+        // ===================== SCHEMES =====================
+        function filterSchemes(cat) {
+            currentCat = cat;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('tab-' + cat).classList.add('active');
+            renderSchemes();
+        }
+
+        function renderSchemes() {
+            const lang = currentLang;
+            const grid = document.getElementById('schemesGrid');
+            const filtered = currentCat === 'all' ? schemes : schemes.filter(s => s.cat === currentCat);
+
+            grid.innerHTML = filtered.map(s => `
+    <a href="${s.url}" target="_blank" class="scheme-card" rel="noopener noreferrer">
+      <div class="scheme-icon ${s.icon}"><i class="fas ${s.fa}"></i></div>
+      <div class="scheme-content">
+        <h4>${s['title_' + lang] || s.title_en}</h4>
+        <p>${s['desc_' + lang] || s.desc_en}</p>
+        <span class="scheme-tag">${s.tag}</span>
+      </div>
+    </a>
+  `).join('');
+        }
+
+        // ===================== VERIFY =====================
+        function showFileName() {
+            const file = document.getElementById("file").files[0];
+            document.getElementById("fileName").textContent = file ? "📄 " + file.name : "";
+        }
+
+        async function verifyCertificate() {
+            const file = document.getElementById("file").files[0];
+            const result = document.getElementById("result");
+            const btn = document.getElementById("verifyBtn");
+            const t = translations[currentLang];
+
+            if (!file) { alert("⚠️ " + (currentLang === 'hi' ? 'पहले फाइल चुनें!' : currentLang === 'mr' ? 'आधी फाइल निवडा!' : 'Please select a file first!')); return; }
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${t['verifying-text']}`;
+            result.style.display = "block";
+            result.innerHTML = `<div style="text-align:center; padding:20px; color:var(--text3)"><i class="fas fa-spinner fa-spin" style="font-size:24px"></i><br><br>${t['verifying-text']}</div>`;
+
+            try {
+                const buffer = await file.arrayBuffer();
+                const hashBuffer = await crypto.subtle.digest("SHA-256", buffer);
+                const hashHex = Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, "0")).join("");
+
+                const res = await fetch(`/api/certificate/verify/${hashHex}`);
+                const data = await res.json();
+
+                if (data.valid && data.certificate) {
+                    const cert = data.certificate;
+                    result.innerHTML = `
+        <div class="result-valid">
+          <div class="result-title valid">${t['result-valid-title']}</div>
+          <div class="result-grid">
+            <div class="result-item"><label>${t['result-label-student']}</label><span>${cert.studentName || "-"}</span></div>
+            <div class="result-item"><label>${t['result-label-course']}</label><span>${cert.courseName || "-"}</span></div>
+            <div class="result-item"><label>${t['result-label-date']}</label><span>${new Date(cert.createdAt).toLocaleDateString('en-IN')}</span></div>
+            <div class="result-item"><label>${t['result-label-tx']}</label><span style="font-size:0.72rem;font-family:monospace;">${cert.txHash || "-"}</span></div>
+          </div>
+          ${cert.pdf ? `<a href="${cert.pdf}" target="_blank" class="pdf-link"><i class="fas fa-file-pdf"></i> ${t['result-pdf']}</a>` : ''}
+        </div>`;
+                } else {
+                    result.innerHTML = `
+        <div class="result-invalid">
+          <div class="result-title invalid">${t['result-invalid-title']}</div>
+          <p style="color:var(--red); font-size:0.88rem; line-height:1.6;">${t['result-invalid-msg']}</p>
+        </div>`;
+                }
+            } catch (err) {
+                result.innerHTML = `<div class="result-invalid"><div class="result-title invalid">⚠️ Error</div><p>${err.message}</p></div>`;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fas fa-shield-alt"></i> <span id="verify-btn-text">${t['verify-btn-text']}</span>`;
+            }
+        }
+
+        // ===================== INIT =====================
+        renderSchemes();
+        loadPublicStats();
+        loadAnnouncements();
+
+        // Auto-refresh stats every 60 seconds
+        setInterval(loadPublicStats, 60000);
+        // Auto-refresh announcements every 5 minutes
+        setInterval(loadAnnouncements, 300000);
+    </script>
+    
+</body>
+
+</html>

@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blockchain Degree Verification System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2b6cb0;
+            --secondary: #6c63ff;
+            --success: #10b981;
+            --dark: #1a202c;
+            --light: #f7fafc;
+            --gray: #e2e8f0;
+            --text: #2d3748;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(120deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border-radius: 0 0 10px 10px;
+            margin-bottom: 30px;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo i {
+            font-size: 2.5rem;
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-secondary {
+            background-color: white;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--gray);
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .card-icon {
+            background-color: var(--light);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--gray);
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border 0.3s ease;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        .certificate-preview {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e7eb 100%);
+            border: 2px dashed var(--primary);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            margin-top: 20px;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .certificate-header {
+            margin-bottom: 25px;
+        }
+
+        .certificate-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .certificate-subtitle {
+            font-size: 1.2rem;
+            color: var(--text);
+        }
+
+        .certificate-body {
+            margin-bottom: 30px;
+        }
+
+        .certificate-name {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+
+        .certificate-details {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+
+        .certificate-footer {
+            margin-top: 30px;
+        }
+
+        .signature {
+            display: inline-block;
+            border-top: 1px solid var(--text);
+            padding-top: 5px;
+            margin-top: 40px;
+        }
+
+        .verification-result {
+            background-color: var(--light);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .verified {
+            color: var(--success);
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .print-only {
+            display: none;
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+
+            .certificate-preview,
+            .certificate-preview * {
+                visibility: visible;
+            }
+
+            .certificate-preview {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                border: none;
+                box-shadow: none;
+            }
+
+            .no-print {
+                display: none;
+            }
+
+            .print-only {
+                display: block;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-graduation-cap"></i>
+                    <h1>Blockchain Degree Verification</h1>
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary">
+                        <i class="fas fa-user"></i> Admin
+                    </button>
+                    <button class="btn btn-primary">
+                        <i class="fas fa-wallet"></i> Connect Wallet
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="dashboard">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Issue New Certificate</h2>
+                    <div class="card-icon">
+                        <i class="fas fa-certificate"></i>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="studentName">Student Name</label>
+                    <input type="text" id="studentName" placeholder="Enter full name">
+                </div>
+
+                <div class="form-group">
+                    <label for="degree">Degree Type</label>
+                    <select id="degree">
+                        <option value="">Select degree</option>
+                        <option value="bsc">Bachelor of Science</option>
+                        <option value="msc">Master of Science</option>
+                        <option value="phd">Doctor of Philosophy</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="major">Major/Field of Study</label>
+                    <input type="text" id="major" placeholder="e.g., Computer Science">
+                </div>
+
+                <div class="form-group">
+                    <label for="issueDate">Issue Date</label>
+                    <input type="date" id="issueDate">
+                </div>
+
+                <div class="form-group">
+                    <label for="ipfsHash">IPFS Hash (Auto-generated)</label>
+                    <input type="text" id="ipfsHash" placeholder="Will be generated after upload" readonly>
+                </div>
+
+                <button class="btn btn-success" style="width: 100%;">
+                    <i class="fas fa-plus-circle"></i> Issue Certificate on Blockchain
+                </button>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Verify Certificate</h2>
+                    <div class="card-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="verifyHash">Certificate Hash or Student Wallet</label>
+                    <input type="text" id="verifyHash" placeholder="Enter certificate hash or wallet address">
+                </div>
+
+                <button class="btn btn-primary" style="width: 100%;">
+                    <i class="fas fa-check-circle"></i> Verify Certificate
+                </button>
+
+                <div class="verification-result" id="verificationResult">
+                    <div class="verified">
+                        <i class="fas fa-shield-alt"></i> Certificate Verified Successfully
+                    </div>
+                    <p>This certificate has been verified on the blockchain and is authentic.</p>
+                    <p><strong>Issued By:</strong> University of Blockchain</p>
+                    <p><strong>Transaction Hash:</strong> 0x8a3b...c7d9</p>
+                    <p><strong>Block Number:</strong> #12456789</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Certificate Preview</h2>
+                <div class="card-icon">
+                    <i class="fas fa-eye"></i>
+                </div>
+            </div>
+
+            <div class="certificate-preview">
+                <div class="certificate-header">
+                    <h1 class="certificate-title">UNIVERSITY OF BLOCKCHAIN</h1>
+                    <p class="certificate-subtitle">Founded on Principles of Trust and Transparency</p>
+                </div>
+
+                <div class="certificate-body">
+                    <p>This certifies that</p>
+                    <h2 class="certificate-name" id="previewName">Student Name</h2>
+                    <p>has successfully completed all the requirements for</p>
+                    <p class="certificate-details" id="previewDegree">Bachelor of Science in Computer Science</p>
+                    <p>awarded on this <span id="previewDate">1st day of January, 2023</span></p>
+                </div>
+
+                <div class="certificate-footer">
+                    <div class="signature">
+                        Dr. Jane Smith<br>
+                        Chancellor
+                    </div>
+                    <div class="print-only">
+                        <p>Verify at: https://verify.blockchain-university.org</p>
+                        <p>Certificate Hash: QmXyZ9A2B4C6D8E0...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="actions no-print">
+                <button class="btn btn-primary" onclick="updatePreview()">
+                    <i class="fas fa-sync"></i> Update Preview
+                </button>
+                <button class="btn btn-success" onclick="window.print()">
+                    <i class="fas fa-print"></i> Print Certificate
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Set default date to today
+        document.getElementById('issueDate').valueAsDate = new Date();
+
+        // Update certificate preview
+        function updatePreview() {
+            const name = document.getElementById('studentName').value || 'Student Name';
+            const degreeSelect = document.getElementById('degree');
+            const degreeText = degreeSelect.options[degreeSelect.selectedIndex].text || 'Bachelor of Science';
+            const major = document.getElementById('major').value || 'Field of Study';
+            const issueDate = new Date(document.getElementById('issueDate').value);
+
+            const dateString = issueDate.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+
+            document.getElementById('previewName').textContent = name;
+            document.getElementById('previewDegree').textContent = `${degreeText} in ${major}`;
+            document.getElementById('previewDate').textContent = dateString;
+        }
+
+        // Simulate verification
+        document.querySelector('.btn-primary').addEventListener('click', function () {
+            const verifyHash = document.getElementById('verifyHash').value;
+            if (verifyHash) {
+                const result = document.getElementById('verificationResult');
+                result.style.display = 'block';
+            }
+        });
+
+        // Initialize with a sample certificate
+        window.onload = function () {
+            document.getElementById('studentName').value = 'Alex Johnson';
+            document.getElementById('degree').value = 'bsc';
+            document.getElementById('major').value = 'Computer Science';
+            updatePreview();
+        };
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Blockchain | BlockVerify</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f5f7fb;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #2563eb;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #1f2937;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        thead {
+            background: #2563eb;
+            color: white;
+        }
+
+        th,
+        td {
+            padding: 14px 16px;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #f9fafb;
+        }
+
+        tbody tr:hover {
+            background: #e0e7ff;
+        }
+
+        a {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .verify-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .verify-box input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+        }
+
+        .verify-box button {
+            padding: 12px 20px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .verify-box button:hover {
+            background: #1e40af;
+        }
+
+        #verifyResult {
+            margin-top: 15px;
+            padding: 10px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🔗 Blockchain Transparency Portal</h1>
+
+    <div class="card">
+        <h2 class="section-title">⚡ Smart Contract Details</h2>
+        <p><b>Contract Address:</b> <span id="contractAddress">Loading...</span></p>
+        <p><b>Network:</b> Localhost / Sepolia</p>
+        <p><b>Issuer Wallet:</b> <span id="issuerWallet">Loading...</span></p>
+    </div>
+
+    <div class="card">
+        <h2 class="section-title">📝 Verify Certificate On-Chain</h2>
+        <div class="verify-box">
+            <input type="text" id="verifyInput" placeholder="Enter certificate hash">
+            <button onclick="verifyOnChain()">Verify</button>
+        </div>
+        <div id="verifyResult"></div>
+    </div>
+
+    <div class="card">
+        <h2 class="section-title">📜 Latest On-Chain Certificates</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Hash</th>
+                    <th>Filename</th>
+                    <th>Tx Hash</th>
+                </tr>
+            </thead>
+            <tbody id="blockchainTable">
+                <tr>
+                    <td colspan="3" style="text-align:center; color:#6b7280;">Loading...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        const API_BASE = "/api";
+        const token = localStorage.getItem("token");
+
+        async function loadBlockchainData() {
+            // Load Certificates
+            const tbody = document.getElementById("blockchainTable");
+            try {
+                const res = await fetch(`${API_BASE}/certificate/list`, {
+                    headers: { "Authorization": "Bearer " + token }
+                });
+                const data = await res.json();
+
+                if (!data.success || data.certificates.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#6b7280;">No certificates found.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = data.certificates.slice(0, 10).map(cert => `
+          <tr>
+            <td style="font-family:monospace;">${cert.hash}</td>
+            <td>${cert.filename}</td>
+            <td><a href="https://sepolia.etherscan.io/tx/${cert.txHash}" target="_blank">🔗 View Tx</a></td>
+          </tr>
+        `).join("");
+
+                // Contract + Issuer (dummy static for now, can fetch from backend if exposed)
+                document.getElementById("contractAddress").innerText = "0x5FbDB2315678afecb367f032d93F642f64180aa3";
+                document.getElementById("issuerWallet").innerText = "0x1234...ABCD";
+
+            } catch (err) {
+                console.error(err);
+                tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:red;">Failed to load data.</td></tr>`;
+            }
+        }
+
+        async function verifyOnChain() {
+            const hash = document.getElementById("verifyInput").value.trim();
+            const resultDiv = document.getElementById("verifyResult");
+
+            if (!hash) {
+                alert("Enter a certificate hash");
+                return;
+            }
+
+            resultDiv.innerHTML = `<span style="color:#2563eb;">Verifying on blockchain...</span>`;
+
+            try {
+                const res = await fetch(`${API_BASE}/certificate/verify/${hash}`, {
+                    headers: { "Authorization": "Bearer " + token }
+                });
+                const data = await res.json();
+
+                if (data.valid) {
+                    resultDiv.innerHTML = `<span style="color:green;">✅ Certificate found on blockchain. Student: ${data.certificate.studentName}, Course: ${data.certificate.courseName}</span>`;
+                } else {
+                    resultDiv.innerHTML = `<span style="color:red;">❌ Certificate not found on blockchain.</span>`;
+                }
+            } catch (err) {
+                resultDiv.innerHTML = `<span style="color:red;">Error verifying certificate.</span>`;
+            }
+        }
+
+        window.onload = loadBlockchainData;
+    </script>
+</body>
+
+</html>

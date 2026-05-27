@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Degrees | BlockVerify</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f5f7fb;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #2575fc;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        thead {
+            background: #2575fc;
+            color: white;
+        }
+
+        th,
+        td {
+            padding: 14px 16px;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #f9fafb;
+        }
+
+        tbody tr:hover {
+            background: #e0e7ff;
+        }
+
+        a {
+            color: #2575fc;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .status {
+            font-weight: bold;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+        }
+
+        .verified {
+            background: #ecfdf5;
+            color: #047857;
+        }
+
+        .pending {
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>📜 All Issued Degrees</h1>
+    <table>
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Course</th>
+                <th>Certificate Hash</th>
+                <th>Status</th>
+                <th>PDF</th>
+                <th>Blockchain Tx</th>
+            </tr>
+        </thead>
+        <tbody id="degreeTable">
+            <tr>
+                <td colspan="6" style="text-align:center; color:#6b7280;">Loading...</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <script>
+        const API_BASE = "/api";
+        const token = localStorage.getItem("token");
+
+        // Token nahi hai toh login pe bhejo
+        if (!token) {
+            alert("Please login first!");
+            window.location.href = "/login.html";
+        }
+
+        // University name header mein dikhao
+        if (token) {
+            try {
+                const payload = JSON.parse(atob(token.split('.')[1]));
+                document.querySelector("h1").textContent =
+                    `📜 ${payload.username || 'University'} — Issued Degrees`;
+            } catch (e) { }
+        }
+
+        async function loadDegrees() {
+            const tbody = document.getElementById("degreeTable");
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#6b7280;">Loading...</td></tr>`;
+
+            try {
+                // ✅ Token bhejo — server sirf us university ke certs dega
+                const res = await fetch(`${API_BASE}/certificate/list`, {
+                    headers: { "Authorization": "Bearer " + token }
+                });
+
+                // Token expired check
+                if (res.status === 401) {
+                    localStorage.removeItem("token");
+                    window.location.href = "/login.html";
+                    return;
+                }
+
+                const data = await res.json();
+
+                if (!data.success || !data.certificates || data.certificates.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#6b7280;">No certificates found for your university.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = data.certificates.map(cert => `
+                    <tr>
+                        <td>${cert.studentName || "-"}</td>
+                        <td>${cert.courseName || "-"}</td>
+                        <td style="font-family:monospace; font-size:0.78rem;">
+                            ${(cert.hash || "").substring(0, 24)}...
+                        </td>
+                        <td>
+                            <span class="status ${cert.verified ? 'verified' : 'pending'}">
+                                ${cert.verified ? "✅ Verified" : "⏳ Pending"}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="/certificates/${cert.hash}.pdf" target="_blank">📄 View</a>
+                        </td>
+                        <td>
+                            ${cert.txHash
+                        ? `<a href="https://sepolia.etherscan.io/tx/${cert.txHash}" target="_blank">🔗 Tx</a>`
+                        : "-"
+                    }
+                        </td>
+                    </tr>
+                `).join("");
+
+            } catch (err) {
+                console.error(err);
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:red;">⚠️ Failed to load.</td></tr>`;
+            }
+        }
+
+        window.onload = loadDegrees;
+    </script>
+</body>
+
+</html>

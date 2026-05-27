@@ -1,0 +1,53 @@
+name: blockverify_app
+description: BlockVerify - National Certificate Verification Portal
+
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # HTTP requests
+  http: ^1.2.0
+
+  # File picker (certificate upload)
+  file_picker: ^8.0.0
+
+  # Shared preferences (JWT token store)
+  shared_preferences: ^2.2.0
+
+  # JWT decode
+  jwt_decoder: ^2.0.1
+
+  # QR code scanner
+  mobile_scanner: ^5.0.0
+
+  # URL launcher (PDF open, Etherscan)
+  url_launcher: ^6.2.0
+
+  # Image/PDF viewer
+  flutter_pdfview: ^1.3.2
+
+  # Icons
+  cupertino_icons: ^1.0.6
+
+  # Animations
+  flutter_staggered_animations: ^1.1.1
+
+  # Dio for better HTTP
+  dio: ^5.4.0
+  crypto: ^3.0.7
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+
+

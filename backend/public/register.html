@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Registration | Secure Access Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --border-radius: 12px;
+            --box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #6a11cb, white);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .header {
+            background: var(--primary);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .header h2 {
+            font-weight: 600;
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+
+        .form-container {
+            padding: 25px;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .input-group i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+            font-size: 1.1rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        .requirements {
+            background: #f8f9fa;
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        .requirements ul {
+            list-style: none;
+            padding-left: 5px;
+        }
+
+        .requirements li {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+
+        .requirements li i {
+            margin-right: 8px;
+            font-size: 0.8rem;
+        }
+
+        .requirements li.valid {
+            color: #28a745;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .status {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: var(--border-radius);
+            text-align: center;
+            font-weight: 500;
+            display: none;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .login-link a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .login-link a:hover {
+            color: var(--secondary);
+            text-decoration: underline;
+        }
+
+        .strength-meter {
+            height: 5px;
+            background: #eee;
+            border-radius: 10px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .strength-fill {
+            height: 100%;
+            width: 0;
+            border-radius: 10px;
+            transition: var(--transition);
+        }
+
+        .strength-text {
+            font-size: 0.8rem;
+            margin-top: 5px;
+            text-align: right;
+            color: var(--gray);
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                max-width: 100%;
+            }
+
+            .header {
+                padding: 20px;
+            }
+
+            .form-container {
+                padding: 20px;
+            }
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .loading i {
+            color: var(--primary);
+            font-size: 1.5rem;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h2><i class="fas fa-user-shield"></i> Admin Registration</h2>
+            <p>Create your secure administrator account</p>
+        </div>
+
+        <div class="form-container">
+            <div class="input-group">
+                <i class="fas fa-user"></i>
+                <input type="text" id="username" placeholder="Enter username" required>
+            </div>
+
+            <div class="input-group">
+                <i class="fas fa-lock"></i>
+                <input type="password" id="password" placeholder="Create password" required>
+                <span class="password-toggle" id="passwordToggle">
+                    <i class="far fa-eye"></i>
+                </span>
+            </div>
+
+            <div class="strength-meter">
+                <div class="strength-fill" id="strengthFill"></div>
+            </div>
+            <div class="strength-text" id="strengthText">Password strength</div>
+
+            <div class="requirements">
+                <p>Password must meet the following requirements:</p>
+                <ul>
+                    <li id="lengthReq"><i class="fas fa-circle"></i> At least 8 characters</li>
+                    <li id="uppercaseReq"><i class="fas fa-circle"></i> One uppercase letter</li>
+                    <li id="lowercaseReq"><i class="fas fa-circle"></i> One lowercase letter</li>
+                    <li id="numberReq"><i class="fas fa-circle"></i> One number</li>
+                    <li id="specialReq"><i class="fas fa-circle"></i> One special character</li>
+                </ul>
+            </div>
+
+            <button class="btn" onclick="register()">
+                <i class="fas fa-user-plus"></i> Register Account
+            </button>
+
+            <div class="loading" id="loading">
+                <i class="fas fa-circle-notch"></i>
+            </div>
+
+            <div class="status" id="status"></div>
+
+            <div class="login-link">
+                Already have an account? <a href="login.html">Login here</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM elements
+        const passwordInput = document.getElementById('password');
+        const passwordToggle = document.getElementById('passwordToggle');
+        const strengthFill = document.getElementById('strengthFill');
+        const strengthText = document.getElementById('strengthText');
+        const loading = document.getElementById('loading');
+        const status = document.getElementById('status');
+
+        // Password visibility toggle
+        passwordToggle.addEventListener('click', function () {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+
+            // Toggle eye icon
+            const eyeIcon = this.querySelector('i');
+            eyeIcon.classList.toggle('fa-eye');
+            eyeIcon.classList.toggle('fa-eye-slash');
+        });
+
+        // Password strength check
+        passwordInput.addEventListener('input', function () {
+            const password = this.value;
+            checkPasswordStrength(password);
+            validatePasswordRequirements(password);
+        });
+
+        function checkPasswordStrength(password) {
+            // Strength calculation (simplified)
+            let strength = 0;
+
+            // Length check
+            if (password.length >= 8) strength += 20;
+
+            // Uppercase check
+            if (/[A-Z]/.test(password)) strength += 20;
+
+            // Lowercase check
+            if (/[a-z]/.test(password)) strength += 20;
+
+            // Number check
+            if (/[0-9]/.test(password)) strength += 20;
+
+            // Special char check
+            if (/[^A-Za-z0-9]/.test(password)) strength += 20;
+
+            // Update strength meter
+            strengthFill.style.width = `${strength}%`;
+
+            // Update colors and text based on strength
+            if (strength < 40) {
+                strengthFill.style.backgroundColor = '#dc3545';
+                strengthText.textContent = 'Weak password';
+                strengthText.style.color = '#dc3545';
+            } else if (strength < 80) {
+                strengthFill.style.backgroundColor = '#ffc107';
+                strengthText.textContent = 'Medium strength';
+                strengthText.style.color = '#ffc107';
+            } else {
+                strengthFill.style.backgroundColor = '#28a745';
+                strengthText.textContent = 'Strong password';
+                strengthText.style.color = '#28a745';
+            }
+        }
+
+        function validatePasswordRequirements(password) {
+            // Check each requirement and update UI
+            document.getElementById('lengthReq').className = password.length >= 8 ? 'valid' : '';
+            document.getElementById('uppercaseReq').className = /[A-Z]/.test(password) ? 'valid' : '';
+            document.getElementById('lowercaseReq').className = /[a-z]/.test(password) ? 'valid' : '';
+            document.getElementById('numberReq').className = /[0-9]/.test(password) ? 'valid' : '';
+            document.getElementById('specialReq').className = /[^A-Za-z0-9]/.test(password) ? 'valid' : '';
+
+            // Update icons
+            const requirements = document.querySelectorAll('.requirements li');
+            requirements.forEach(req => {
+                const icon = req.querySelector('i');
+                if (req.className === 'valid') {
+                    icon.className = 'fas fa-check-circle';
+                } else {
+                    icon.className = 'fas fa-circle';
+                }
+            });
+        }
+
+        async function register() {
+            const username = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
+
+            // Basic validation
+            if (!username || !password) {
+                showStatus('Please fill in all fields', 'error');
+                return;
+            }
+
+            // Show loading state
+            loading.style.display = 'block';
+            status.className = 'status';
+
+            try {
+                const res = await fetch("/api/auth/register", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ username, password, role: "issuer" })
+                });
+
+                const data = await res.json();
+
+                // Hide loading
+                loading.style.display = 'none';
+
+                if (data.success) {
+                    showStatus("✅ Registration successful! Redirecting to login...", "success");
+                    // Clear form
+                    document.getElementById("username").value = "";
+                    document.getElementById("password").value = "";
+                    // Reset strength meter
+                    strengthFill.style.width = '0%';
+                    strengthText.textContent = 'Password strength';
+                    strengthText.style.color = 'var(--gray)';
+                    // Redirect after delay
+                    setTimeout(() => {
+                        window.location.href = "login.html";
+                    }, 2000);
+                } else {
+                    showStatus("❌ " + data.message, "error");
+                }
+            } catch (err) {
+                loading.style.display = 'none';
+                showStatus("⚠️ Network error. Please try again.", "error");
+            }
+        }
+
+        function showStatus(message, type) {
+            status.textContent = message;
+            status.className = 'status ' + type;
+        }
+
+        // Allow submitting form with Enter key
+        document.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                register();
+            }
+        });
+    </script>
+</body>
+
+</html>

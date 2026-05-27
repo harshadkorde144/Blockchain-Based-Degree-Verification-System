@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard - BlockVerify</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+        }
+
+        .sidebar {
+            width: 220px;
+            height: 100vh;
+            background: #2c3e50;
+            color: #fff;
+            position: fixed;
+        }
+
+        .sidebar h2 {
+            padding: 20px;
+            margin: 0;
+            text-align: center;
+            border-bottom: 1px solid #444;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 15px 20px;
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .sidebar a:hover {
+            background: #34495e;
+        }
+
+        .main {
+            margin-left: 220px;
+            padding: 20px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .card {
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h3 {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .card p {
+            font-size: 22px;
+            margin-top: 10px;
+        }
+
+        .recent,
+        .notifications {
+            margin-top: 30px;
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        .status {
+            font-weight: bold;
+        }
+
+        .status.verified {
+            color: green;
+        }
+
+        .status.pending {
+            color: orange;
+        }
+
+        .status.failed {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>BlockVerify</h2>
+        <a href="admin.html">📊 Dashboard</a>
+        <a href="index.html">📜 Issue Certificate</a>
+        <a href="#">📂 View Records</a>
+        <a href="#">🔗 Blockchain Verification</a>
+        <a href="#">👤 Profile</a>
+        <a href="dashboard.html">🚪 Logout</a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main">
+        <h1>Welcome back, Admin 🎓</h1>
+        <p>Overview of certificate system</p>
+
+        <!-- Cards -->
+        <div class="cards">
+            <div class="card">
+                <h3>Total Certificates</h3>
+                <p id="totalCerts">0</p>
+            </div>
+            <div class="card">
+                <h3>Verified</h3>
+                <p id="verifiedCerts">0</p>
+            </div>
+            <div class="card">
+                <h3>Pending</h3>
+                <p id="pendingCerts">0</p>
+            </div>
+            <div class="card">
+                <h3>Blockchain TX</h3>
+                <p id="txCount">0</p>
+            </div>
+        </div>
+
+        <!-- Recent Certificates -->
+        <div class="recent">
+            <h2>Recent Certificates</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Course</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="recentTable">
+                    <tr>
+                        <td colspan="4">Loading...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Notifications -->
+        <div class="notifications">
+            <h2>Notifications</h2>
+            <ul id="notifList">
+                <li>No new notifications</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        async function loadDashboard() {
+            try {
+                const res = await fetch("/api/certificate/list");
+                const data = await res.json();
+
+                if (data.success) {
+                    document.getElementById("totalCerts").innerText = data.certificates.length;
+                    document.getElementById("verifiedCerts").innerText = data.certificates.length; // For now assume all verified
+                    document.getElementById("pendingCerts").innerText = 0;
+                    document.getElementById("txCount").innerText = data.certificates.length;
+
+                    const tbody = document.getElementById("recentTable");
+                    tbody.innerHTML = "";
+                    data.certificates.forEach(cert => {
+                        const tr = document.createElement("tr");
+                        tr.innerHTML = `
+              <td>${cert.studentName || "-"}</td>
+              <td>${cert.courseName || "-"}</td>
+              <td>${new Date(cert.createdAt).toLocaleDateString()}</td>
+              <td class="status verified">Verified</td>
+            `;
+                        tbody.appendChild(tr);
+                    });
+
+                    const notifList = document.getElementById("notifList");
+                    notifList.innerHTML = "";
+                    data.certificates.forEach(cert => {
+                        const li = document.createElement("li");
+                        li.innerText = `Certificate issued for ${cert.studentName} (${cert.courseName})`;
+                        notifList.appendChild(li);
+                    });
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+        loadDashboard();
+    </script>
+</body>
+
+</html>

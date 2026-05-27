@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Certificate | BlockVerify</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #6a11cb, #2575fc);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .logo span {
+            color: #a5f3fc;
+        }
+
+        .container {
+            background: #fff;
+            padding: 40px 35px;
+            width: 100%;
+            max-width: 520px;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+
+        h2 {
+            margin-bottom: 8px;
+            font-weight: 700;
+            color: #1e3a5f;
+            font-size: 1.6rem;
+        }
+
+        .subtitle {
+            color: #64748b;
+            font-size: 0.9rem;
+            margin-bottom: 30px;
+        }
+
+        .upload-area {
+            border: 2px dashed #c7d2fe;
+            border-radius: 12px;
+            padding: 35px 20px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f8f9ff;
+        }
+
+        .upload-area:hover {
+            border-color: #2575fc;
+            background: #eef2ff;
+        }
+
+        .upload-area i {
+            font-size: 42px;
+            color: #2575fc;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .upload-area p {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        .upload-area .file-name {
+            color: #2575fc;
+            font-weight: 600;
+            margin-top: 8px;
+            font-size: 0.85rem;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        button {
+            background: linear-gradient(135deg, #6a11cb, #2575fc);
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 600;
+            transition: opacity 0.3s;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            text-align: left;
+            display: none;
+        }
+
+        #result.success {
+            background: #ecfdf5;
+            border: 1px solid #10b981;
+        }
+
+        #result.error {
+            background: #fef2f2;
+            border: 1px solid #f87171;
+        }
+
+        .result-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .result-title.valid {
+            color: #047857;
+        }
+
+        .result-title.invalid {
+            color: #b91c1c;
+        }
+
+        .result-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .result-label {
+            color: #64748b;
+            min-width: 100px;
+        }
+
+        .result-value {
+            color: #1e3a5f;
+            font-weight: 500;
+            word-break: break-all;
+        }
+
+        .admin-link {
+            margin-top: 25px;
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        .admin-link a {
+            color: #2575fc;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .admin-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="logo">Block<span>Verify</span></div>
+
+    <div class="container">
+        <h2>🔍 Certificate Verify Karo</h2>
+        <p class="subtitle">Apna certificate upload karo — hum instantly verify karenge</p>
+
+        <label for="file" class="upload-area" id="uploadArea">
+            <i class="fas fa-cloud-upload-alt"></i>
+            <p>PDF ya Image yahan drop karo</p>
+            <p>ya click karke select karo</p>
+            <div class="file-name" id="fileName"></div>
+        </label>
+        <input type="file" id="file" accept=".pdf,.png,.jpg,.jpeg" onchange="showFileName()">
+
+        <button onclick="verifyCertificate()" id="verifyBtn">
+            <i class="fas fa-shield-alt"></i> Certificate Verify Karo
+        </button>
+
+        <div id="result"></div>
+
+        <div class="admin-link">
+            University Admin ho? <a href="/login.html">Admin Login karo</a>
+        </div>
+    </div>
+
+    <script>
+        function showFileName() {
+            const file = document.getElementById("file").files[0];
+            document.getElementById("fileName").textContent = file ? "📄 " + file.name : "";
+        }
+
+        async function verifyCertificate() {
+            const file = document.getElementById("file").files[0];
+            const result = document.getElementById("result");
+            const btn = document.getElementById("verifyBtn");
+
+            if (!file) { alert("⚠️ Pehle file select karo!"); return; }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying...';
+            result.style.display = "block";
+            result.className = "";
+            result.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Blockchain pe verify ho raha hai...';
+
+            try {
+                const buffer = await file.arrayBuffer();
+                const hashBuffer = await crypto.subtle.digest("SHA-256", buffer);
+                const hashHex = Array.from(new Uint8Array(hashBuffer))
+                    .map(b => b.toString(16).padStart(2, "0")).join("");
+
+                const res = await fetch(`/api/certificate/verify/${hashHex}`);
+                const data = await res.json();
+
+                if (data.valid && data.certificate) {
+                    const cert = data.certificate;
+                    result.className = "success";
+                    result.innerHTML = `
+                        <div class="result-title valid">✅ Certificate Valid Hai!</div>
+                        <div class="result-row">
+                            <span class="result-label">Student:</span>
+                            <span class="result-value">${cert.studentName || "-"}</span>
+                        </div>
+                        <div class="result-row">
+                            <span class="result-label">Course:</span>
+                            <span class="result-value">${cert.courseName || "-"}</span>
+                        </div>
+                        <div class="result-row">
+                            <span class="result-label">Issue Date:</span>
+                            <span class="result-value">${new Date(cert.createdAt).toLocaleDateString()}</span>
+                        </div>
+                        <div class="result-row">
+                            <span class="result-label">Tx Hash:</span>
+                            <span class="result-value">${cert.txHash || "-"}</span>
+                        </div>
+                        ${cert.pdf ? `<div style="margin-top:12px"><a href="${cert.pdf}" target="_blank" style="color:#2575fc;font-weight:600">📄 Certificate PDF Dekho</a></div>` : ""}
+                    `;
+                } else {
+                    result.className = "error";
+                    result.innerHTML = `
+                        <div class="result-title invalid">❌ Certificate Valid Nahi Hai!</div>
+                        <p style="color:#b91c1c;font-size:0.9rem">Yeh certificate blockchain pe registered nahi hai. Yeh fake ho sakta hai.</p>
+                    `;
+                }
+            } catch (err) {
+                result.className = "error";
+                result.innerHTML = `<div class="result-title invalid">⚠️ Error aaya!</div><p>${err.message}</p>`;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-shield-alt"></i> Certificate Verify Karo';
+            }
+        }
+    </script>
+</body>
+
+</html>
