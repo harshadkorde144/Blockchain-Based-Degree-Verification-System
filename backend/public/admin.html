@@ -3,922 +3,1449 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Panel | BlockVerify</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>BlockVerify — Admin Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=JetBrains+Mono:wght@300;400;500&family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
     <style>
         :root {
-            --bg: #f0f4f8;
-            --bg2: #ffffff;
-            --bg3: #e8edf3;
-            --text: #1a1a2e;
-            --text2: #4a5568;
-            --text3: #718096;
-            --primary: #1a3a6b;
-            --primary2: #0f2550;
-            --accent: #f97316;
-            --border: #e2e8f0;
-            --shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-            --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
-            --nav-bg: #1a3a6b;
-            --govbar-bg: #0f2550;
-            --input-bg: #f8fafc;
-            --green: #047857;
-            --green-bg: #ecfdf5;
-            --green-border: #10b981;
-            --red: #b91c1c;
-            --red-bg: #fef2f2;
-            --transition: all 0.3s ease;
+            --bg0: #020408;
+            --bg1: #080d14;
+            --bg2: #0d1520;
+            --bg3: #111c2a;
+            --cyan: #00e5ff;
+            --cyan2: #00b4cc;
+            --green: #00ff88;
+            --purple: #a855f7;
+            --red: #ff3355;
+            --orange: #ff8c00;
+            --yellow: #ffd600;
+            --text: #e2ecf5;
+            --text2: #7a9bb5;
+            --text3: #3d5a73;
+            --glass: rgba(0, 229, 255, 0.04);
+            --glass2: rgba(0, 229, 255, 0.08);
+            --border: rgba(0, 229, 255, 0.12);
+            --border2: rgba(0, 229, 255, 0.25);
+            --glow: 0 0 20px rgba(0, 229, 255, 0.15);
+            --glow2: 0 0 40px rgba(0, 229, 255, 0.25);
+            --r: 8px;
+            --r2: 12px;
         }
 
         * {
-            margin: 0;
-            padding: 0;
             box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        html {
+            height: 100%
         }
 
         body {
-            font-family: 'Noto Sans', sans-serif;
-            background: var(--bg);
+            font-family: 'Inter', sans-serif;
+            background: var(--bg0);
             color: var(--text);
+            min-height: 100vh;
+            background-image: radial-gradient(ellipse 80% 40% at 50% -10%, rgba(0, 229, 255, 0.07) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 30% at 90% 80%, rgba(168, 85, 247, 0.05) 0%, transparent 50%);
+            overflow-x: hidden;
         }
 
-        /* GOV BAR */
-        .gov-bar {
-            background: var(--govbar-bg);
-            color: rgba(255, 255, 255, 0.8);
-            padding: 5px 40px;
-            font-size: 11.5px;
+        ::selection {
+            background: rgba(0, 229, 255, 0.3)
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg1)
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border2);
+            border-radius: 3px
+        }
+
+        /* ── Nav ── */
+        nav {
             display: flex;
+            align-items: center;
             justify-content: space-between;
-            align-items: center;
-        }
-
-        /* HEADER */
-        .header {
-            background: var(--bg2);
-            border-bottom: 4px solid var(--accent);
-            padding: 14px 40px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: var(--shadow);
-        }
-
-        .header-left {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
-
-        .emblem {
-            width: 60px;
+            padding: 0 2rem;
             height: 60px;
-            background: var(--primary);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-size: 24px;
-            flex-shrink: 0;
+            background: rgba(8, 13, 20, 0.95);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(20px);
         }
 
-        .header-title h1 {
+        .logo {
+            font-family: 'Orbitron', monospace;
+            font-weight: 900;
             font-size: 1.1rem;
-            font-weight: 700;
-            color: var(--primary);
-            line-height: 1.3;
+            background: linear-gradient(135deg, var(--cyan), var(--purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: .1em;
         }
 
-        .header-title p {
-            font-size: 0.76rem;
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem
+        }
+
+        .nav-badge {
+            font-size: .7rem;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--cyan2);
+            background: rgba(0, 229, 255, 0.08);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 2px 8px;
+        }
+
+        #logoutBtn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text2);
+            padding: 6px 14px;
+            border-radius: var(--r);
+            cursor: pointer;
+            font-size: .8rem;
+            transition: .2s;
+        }
+
+        #logoutBtn:hover {
+            border-color: var(--red);
+            color: var(--red)
+        }
+
+        /* ── Layout ── */
+        .layout {
+            display: grid;
+            grid-template-columns: 260px 1fr 280px;
+            gap: 0;
+            min-height: calc(100vh - 60px)
+        }
+
+        @media(max-width:1100px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            background: var(--bg1);
+            border-right: 1px solid var(--border);
+            padding: 1.5rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: .4rem;
+        }
+
+        .sidebar-section {
+            font-size: .65rem;
             color: var(--text3);
-            margin-top: 2px;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            padding: .5rem .75rem;
+            margin-top: .5rem;
         }
 
-        .header-right {
+        .nav-item {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: .75rem;
+            padding: .65rem .75rem;
+            border-radius: var(--r);
+            cursor: pointer;
+            transition: .2s;
+            color: var(--text2);
+            font-size: .85rem;
+            border: 1px solid transparent;
         }
 
-        /* UNI BADGE */
-        .uni-badge {
-            background: #eff6ff;
-            border: 1px solid #bfdbfe;
-            border-radius: 6px;
-            padding: 8px 16px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
+        .nav-item:hover {
+            background: var(--glass);
+            color: var(--text);
+            border-color: var(--border)
         }
 
-        .uni-badge i {
-            color: #1d4ed8;
-            font-size: 18px;
+        .nav-item.active {
+            background: rgba(0, 229, 255, 0.08);
+            color: var(--cyan);
+            border-color: var(--border2)
         }
 
-        .uni-badge-name {
-            font-weight: 700;
-            color: #1d4ed8;
-            font-size: 0.9rem;
+        .nav-item .icon {
+            width: 18px;
+            text-align: center;
+            opacity: .8
         }
 
-        .uni-badge-sub {
-            font-size: 0.72rem;
-            color: #64748b;
+        /* ── Main ── */
+        main {
+            padding: 2rem;
+            overflow-y: auto;
+            max-height: calc(100vh - 60px)
         }
 
-        /* NAV */
-        .nav {
-            background: var(--nav-bg);
-            padding: 0 40px;
-            display: flex;
-            overflow-x: auto;
-            scrollbar-width: none;
+        /* ── Stats row ── */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem
         }
 
-        .nav::-webkit-scrollbar {
-            display: none;
+        @media(max-width:900px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr)
+            }
         }
 
-        .nav a {
-            color: rgba(255, 255, 255, 0.75);
-            text-decoration: none;
-            padding: 13px 18px;
-            font-size: 0.85rem;
-            font-weight: 500;
-            white-space: nowrap;
-            border-bottom: 3px solid transparent;
-            transition: var(--transition);
-        }
-
-        .nav a:hover,
-        .nav a.active {
-            color: white;
-            border-bottom-color: var(--accent);
-            background: rgba(255, 255, 255, 0.05);
-        }
-
-        .nav a.logout-nav {
-            color: #fca5a5;
-        }
-
-        .nav a.logout-nav:hover {
-            color: white;
-            background: rgba(239, 68, 68, 0.2);
-            border-bottom-color: #ef4444;
-        }
-
-        /* MAIN */
-        .main {
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 36px 20px 60px;
-        }
-
-        /* PAGE TITLE */
-        .page-title {
-            font-size: 1.3rem;
-            font-weight: 700;
-            color: var(--primary);
-            margin-bottom: 28px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding-bottom: 12px;
-            border-bottom: 2px solid var(--accent);
-        }
-
-        /* ISSUE CARD */
-        .issue-card {
-            background: var(--bg2);
-            border-radius: 10px;
-            box-shadow: var(--card-shadow);
+        .stat-card {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: var(--r2);
+            padding: 1.25rem 1.5rem;
+            position: relative;
             overflow: hidden;
+            transition: .3s;
         }
 
-        .card-header {
-            background: var(--primary);
-            color: white;
-            padding: 16px 28px;
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+            opacity: .6;
+        }
+
+        .stat-card:hover {
+            border-color: var(--border2);
+            box-shadow: var(--glow)
+        }
+
+        .stat-label {
+            font-size: .7rem;
+            color: var(--text3);
+            text-transform: uppercase;
+            letter-spacing: .1em;
+            margin-bottom: .5rem
+        }
+
+        .stat-value {
+            font-family: 'Orbitron', monospace;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--cyan)
+        }
+
+        .stat-value.green {
+            color: var(--green)
+        }
+
+        .stat-value.purple {
+            color: var(--purple)
+        }
+
+        .stat-value.red {
+            color: var(--red)
+        }
+
+        .stat-sub {
+            font-size: .72rem;
+            color: var(--text2);
+            margin-top: .35rem
+        }
+
+        /* ── Panels ── */
+        .panel {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: var(--r2);
+            margin-bottom: 1.5rem;
+            overflow: hidden
+        }
+
+        .panel-head {
             display: flex;
             align-items: center;
-            gap: 12px;
-            font-size: 1rem;
-            font-weight: 700;
+            justify-content: space-between;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            background: rgba(0, 0, 0, 0.2)
         }
 
-        .card-body {
-            padding: 32px 28px;
+        .panel-title {
+            font-family: 'Orbitron', monospace;
+            font-size: .8rem;
+            font-weight: 600;
+            letter-spacing: .08em;
+            color: var(--cyan)
         }
 
-        /* FORM GRID */
+        .panel-body {
+            padding: 1.5rem
+        }
+
+        /* ── Form ── */
         .form-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            margin-bottom: 22px;
+            gap: 1rem
         }
 
-        .form-group {
+        @media(max-width:700px) {
+            .form-grid {
+                grid-template-columns: 1fr
+            }
+        }
+
+        .field {
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: .4rem
         }
 
-        .form-group label {
-            font-size: 0.78rem;
-            font-weight: 600;
+        .field label {
+            font-size: .75rem;
             color: var(--text2);
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
+            letter-spacing: .05em
         }
 
-        .form-group input {
-            padding: 12px 16px;
-            border: 1.5px solid var(--border);
-            border-radius: 7px;
-            font-size: 0.92rem;
-            background: var(--input-bg);
+        .field input,
+        .field select,
+        .field textarea {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: var(--r);
             color: var(--text);
-            transition: var(--transition);
-            font-family: inherit;
+            padding: .65rem .9rem;
+            font-size: .85rem;
+            font-family: 'Inter', sans-serif;
+            transition: .2s;
             outline: none;
         }
 
-        .form-group input:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(26, 58, 107, 0.1);
+        .field input:focus,
+        .field select:focus {
+            border-color: var(--cyan);
+            box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.08)
         }
 
-        /* UPLOAD AREA */
-        .upload-area {
-            border: 2px dashed #cbd5e1;
-            border-radius: 8px;
-            padding: 32px 20px;
+        .field.full {
+            grid-column: 1/-1
+        }
+
+        /* ── File drop zone ── */
+        .drop-zone {
+            border: 2px dashed var(--border);
+            border-radius: var(--r2);
+            padding: 2rem;
             text-align: center;
             cursor: pointer;
-            transition: var(--transition);
-            background: var(--input-bg);
-            margin-bottom: 22px;
-            display: block;
-        }
-
-        .upload-area:hover {
-            border-color: var(--primary);
-            background: #eff6ff;
-        }
-
-        .upload-area i {
-            font-size: 36px;
-            color: var(--primary);
-            margin-bottom: 10px;
-            display: block;
-        }
-
-        .upload-area h4 {
-            color: var(--text);
-            font-size: 0.95rem;
-            margin-bottom: 4px;
-        }
-
-        .upload-area p {
-            color: var(--text3);
-            font-size: 0.8rem;
-        }
-
-        .file-selected {
-            color: var(--accent);
-            font-weight: 600;
-            margin-top: 8px;
-            font-size: 0.85rem;
-        }
-
-        input[type="file"] {
-            display: none;
-        }
-
-        /* SUBMIT BTN */
-        .submit-btn {
-            background: var(--primary);
-            color: white;
-            border: none;
-            padding: 14px 28px;
-            font-size: 1rem;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 700;
-            width: 100%;
-            transition: var(--transition);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            font-family: inherit;
-        }
-
-        .submit-btn:hover {
-            background: var(--primary2);
-            transform: translateY(-1px);
-        }
-
-        .submit-btn:disabled {
-            background: #94a3b8;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        /* ALERTS */
-        .alert {
-            border-radius: 8px;
-            padding: 14px 20px;
-            margin-top: 18px;
-            display: flex;
-            align-items: flex-start;
-            gap: 12px;
-        }
-
-        .alert-success {
-            background: var(--green-bg);
-            border: 1px solid var(--green-border);
-            border-left: 4px solid var(--green-border);
-        }
-
-        .alert-error {
-            background: var(--red-bg);
-            border: 1px solid #ef4444;
-            border-left: 4px solid #ef4444;
-        }
-
-        .alert i {
-            margin-top: 2px;
-            flex-shrink: 0;
-        }
-
-        .alert-success i {
-            color: var(--green);
-        }
-
-        .alert-error i {
-            color: var(--red);
-        }
-
-        .alert-title {
-            font-weight: 700;
-            font-size: 0.92rem;
-            margin-bottom: 4px;
-        }
-
-        .alert-success .alert-title {
-            color: var(--green);
-        }
-
-        .alert-error .alert-title {
-            color: var(--red);
-        }
-
-        .alert-body {
-            font-size: 0.83rem;
-            color: var(--text2);
-            line-height: 1.6;
-        }
-
-        .alert-body a {
-            color: var(--primary);
-            font-weight: 600;
-            text-decoration: none;
-        }
-
-        .alert-body a:hover {
-            text-decoration: underline;
-        }
-
-        /* RECENT TABLE */
-        .recent-card {
+            transition: .3s;
             background: var(--bg2);
-            border-radius: 10px;
-            box-shadow: var(--card-shadow);
-            overflow: hidden;
-            margin-top: 32px;
+            position: relative;
         }
 
-        .recent-header {
-            background: var(--accent);
-            color: white;
-            padding: 14px 28px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
+        .drop-zone:hover,
+        .drop-zone.drag {
+            border-color: var(--cyan);
+            background: rgba(0, 229, 255, 0.04)
         }
 
-        .recent-header span {
-            font-weight: 700;
-            font-size: 0.95rem;
-            display: flex;
-            align-items: center;
-            gap: 10px;
+        .drop-zone input {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer
         }
 
-        .refresh-btn {
-            background: rgba(255, 255, 255, 0.2);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            color: white;
-            padding: 5px 14px;
-            border-radius: 5px;
-            font-size: 0.78rem;
-            cursor: pointer;
-            transition: var(--transition);
-            font-family: inherit;
+        .drop-icon {
+            font-size: 2rem;
+            margin-bottom: .5rem
         }
 
-        .refresh-btn:hover {
-            background: rgba(255, 255, 255, 0.3);
+        .drop-text {
+            font-size: .85rem;
+            color: var(--text2)
         }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
+        .drop-file {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .8rem;
+            color: var(--cyan);
+            margin-top: .5rem
         }
 
-        thead {
-            background: #f8fafc;
-        }
-
-        th {
-            padding: 12px 16px;
-            text-align: left;
-            font-size: 0.75rem;
-            font-weight: 700;
-            color: var(--text3);
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            border-bottom: 1px solid var(--border);
-        }
-
-        td {
-            padding: 13px 16px;
-            font-size: 0.85rem;
-            border-bottom: 1px solid var(--border);
-            color: var(--text);
-        }
-
-        tbody tr:hover {
-            background: #f8fafc;
-        }
-
-        tbody tr:last-child td {
-            border-bottom: none;
-        }
-
-        .hash-cell {
-            font-family: monospace;
-            font-size: 0.75rem;
-            color: var(--text3);
-        }
-
-        .status-badge {
+        /* ── Buttons ── */
+        .btn {
             display: inline-flex;
             align-items: center;
-            gap: 5px;
-            padding: 3px 10px;
-            border-radius: 12px;
-            font-size: 0.72rem;
+            gap: .5rem;
+            padding: .7rem 1.5rem;
+            border-radius: var(--r);
+            font-size: .85rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: .2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--cyan), var(--cyan2));
+            color: #000;
             font-weight: 700;
         }
 
-        .status-verified {
-            background: #ecfdf5;
-            color: #047857;
+        .btn-primary:hover {
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.4);
+            transform: translateY(-1px)
         }
 
-        .status-pending {
-            background: #fef3c7;
-            color: #92400e;
+        .btn-primary:disabled {
+            opacity: .4;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none
         }
 
-        /* STATS ROW */
-        .stats-row {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 16px;
-            margin-bottom: 28px;
+        .btn-danger {
+            background: rgba(255, 51, 85, 0.1);
+            border: 1px solid rgba(255, 51, 85, 0.3);
+            color: var(--red)
         }
 
-        .stat-box {
+        .btn-danger:hover {
+            background: rgba(255, 51, 85, 0.2);
+            border-color: var(--red)
+        }
+
+        .btn-ghost {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            color: var(--text2)
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--border2);
+            color: var(--text)
+        }
+
+        .btn-sm {
+            padding: .4rem .9rem;
+            font-size: .75rem
+        }
+
+        .btn-icon {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            color: var(--text2);
+            padding: .3rem;
+            border-radius: 4px;
+            transition: .2s;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .btn-icon:hover {
+            color: var(--cyan)
+        }
+
+        /* ── Progress bar ── */
+        .progress-bar {
+            height: 4px;
+            background: var(--bg3);
+            border-radius: 2px;
+            overflow: hidden;
+            margin: .5rem 0
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--cyan), var(--purple));
+            border-radius: 2px;
+            transition: width .4s;
+            animation: shimmer 2s infinite
+        }
+
+        @keyframes shimmer {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .7
+            }
+        }
+
+        /* ── Certificate table ── */
+        .cert-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: .82rem
+        }
+
+        .cert-table th {
+            color: var(--text3);
+            font-size: .68rem;
+            text-transform: uppercase;
+            letter-spacing: .1em;
+            padding: .6rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-weight: 500
+        }
+
+        .cert-table td {
+            padding: .75rem 1rem;
+            border-bottom: 1px solid rgba(0, 229, 255, 0.05);
+            vertical-align: middle;
+            transition: .2s
+        }
+
+        .cert-table tr:hover td {
+            background: var(--glass)
+        }
+
+        .cert-table .hash {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .75rem;
+            color: var(--cyan2)
+        }
+
+        /* ── Badges ── */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: .3rem;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: .7rem;
+            font-weight: 600;
+            letter-spacing: .04em
+        }
+
+        .badge-issued {
+            background: rgba(0, 255, 136, 0.1);
+            color: var(--green);
+            border: 1px solid rgba(0, 255, 136, 0.2)
+        }
+
+        .badge-revoked {
+            background: rgba(255, 51, 85, 0.1);
+            color: var(--red);
+            border: 1px solid rgba(255, 51, 85, 0.2)
+        }
+
+        .badge-pending {
+            background: rgba(255, 140, 0, 0.1);
+            color: var(--orange);
+            border: 1px solid rgba(255, 140, 0, 0.2)
+        }
+
+        .badge-ipfs {
+            background: rgba(168, 85, 247, 0.1);
+            color: var(--purple);
+            border: 1px solid rgba(168, 85, 247, 0.2)
+        }
+
+        .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: pulse 2s infinite
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1)
+            }
+
+            50% {
+                opacity: .5;
+                transform: scale(.8)
+            }
+        }
+
+        /* ── Live sidebar ── */
+        .live-sidebar {
+            background: var(--bg1);
+            border-left: 1px solid var(--border);
+            padding: 1.5rem 1rem;
+            overflow-y: auto;
+            max-height: calc(100vh - 60px);
+        }
+
+        .live-title {
+            font-family: 'Orbitron', monospace;
+            font-size: .75rem;
+            font-weight: 700;
+            color: var(--cyan);
+            letter-spacing: .1em;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: .5rem
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 8px var(--green);
+            animation: pulse 1.5s infinite
+        }
+
+        .event-card {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            padding: .75rem;
+            margin-bottom: .5rem;
+            font-size: .75rem;
+            transition: .2s;
+        }
+
+        .event-card:hover {
+            border-color: var(--border2)
+        }
+
+        .event-card.issued {
+            border-left: 3px solid var(--green)
+        }
+
+        .event-card.revoked {
+            border-left: 3px solid var(--red)
+        }
+
+        .event-type {
+            font-weight: 600;
+            font-family: 'Orbitron', monospace;
+            font-size: .65rem;
+            letter-spacing: .06em;
+            margin-bottom: .35rem
+        }
+
+        .event-hash {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text3);
+            font-size: .7rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap
+        }
+
+        .event-time {
+            color: var(--text3);
+            font-size: .68rem;
+            margin-top: .25rem
+        }
+
+        .event-new {
+            animation: eventSlide .4s ease
+        }
+
+        @keyframes eventSlide {
+            from {
+                opacity: 0;
+                transform: translateX(12px)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        /* ── QR Modal ── */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem
+        }
+
+        .modal-overlay.open {
+            display: flex
+        }
+
+        .modal {
+            background: var(--bg1);
+            border: 1px solid var(--border2);
+            border-radius: var(--r2);
+            padding: 2rem;
+            max-width: 480px;
+            width: 100%;
+            position: relative;
+            box-shadow: 0 0 60px rgba(0, 229, 255, 0.15), 0 0 120px rgba(168, 85, 247, 0.08);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: var(--text2);
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: .2s
+        }
+
+        .modal-close:hover {
+            color: var(--red)
+        }
+
+        .modal h2 {
+            font-family: 'Orbitron', monospace;
+            font-size: .9rem;
+            font-weight: 700;
+            color: var(--cyan);
+            letter-spacing: .1em;
+            margin-bottom: 1.5rem;
+            text-align: center
+        }
+
+        .qr-box {
+            background: #fff;
+            border-radius: var(--r);
+            padding: 1rem;
+            text-align: center;
+            margin-bottom: 1rem
+        }
+
+        .qr-box img {
+            max-width: 200px;
+            height: auto
+        }
+
+        .url-row {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
             background: var(--bg2);
-            border-radius: 8px;
-            padding: 18px 20px;
-            box-shadow: var(--shadow);
-            border-top: 3px solid var(--primary);
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            padding: .5rem .75rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .7rem;
+            color: var(--text2);
+            margin-bottom: 1rem;
+            word-break: break-all;
+        }
+
+        /* ── Revoke Modal ── */
+        #revokeModal .modal {
+            border-color: rgba(255, 51, 85, 0.3);
+            box-shadow: 0 0 60px rgba(255, 51, 85, 0.12)
+        }
+
+        #revokeModal .modal h2 {
+            color: var(--red)
+        }
+
+        .revoke-warn {
+            background: rgba(255, 51, 85, 0.08);
+            border: 1px solid rgba(255, 51, 85, 0.2);
+            border-radius: var(--r);
+            padding: 1rem;
+            margin-bottom: 1.25rem;
+            font-size: .82rem;
+            color: var(--text);
+            line-height: 1.6
+        }
+
+        .revoke-cert-info {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .75rem;
+            color: var(--red);
+            margin-bottom: 1rem;
+            word-break: break-all
+        }
+
+        /* ── IPFS CID row ── */
+        .cid-row {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            background: rgba(168, 85, 247, 0.06);
+            border: 1px solid rgba(168, 85, 247, 0.2);
+            border-radius: var(--r);
+            padding: .5rem .75rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .72rem;
+            color: var(--purple);
+            margin-top: .5rem
+        }
+
+        .cid-row a {
+            color: var(--purple);
+            text-decoration: none;
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap
+        }
+
+        .cid-row a:hover {
+            text-decoration: underline
+        }
+
+        /* ── Toast ── */
+        .toast {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            background: var(--bg1);
+            border: 1px solid var(--border2);
+            border-radius: var(--r);
+            padding: .75rem 1.25rem;
+            font-size: .82rem;
+            z-index: 9999;
+            transform: translateY(80px);
+            opacity: 0;
+            transition: .3s;
+            box-shadow: var(--glow)
+        }
+
+        .toast.show {
+            transform: none;
+            opacity: 1
+        }
+
+        .toast.success {
+            border-color: var(--green);
+            color: var(--green)
+        }
+
+        .toast.error {
+            border-color: var(--red);
+            color: var(--red)
+        }
+
+        /* ── Spinner ── */
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(0, 229, 255, 0.2);
+            border-top-color: var(--cyan);
+            border-radius: 50%;
+            animation: spin .7s linear infinite;
+            display: inline-block
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        /* ── Empty state ── */
+        .empty {
             text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text3)
         }
 
-        .stat-box.accent {
-            border-top-color: var(--accent);
+        .empty-icon {
+            font-size: 2.5rem;
+            margin-bottom: .75rem;
+            opacity: .4
         }
 
-        .stat-box.green {
-            border-top-color: #10b981;
+        .empty-text {
+            font-size: .85rem
         }
 
-        .stat-num-sm {
-            font-size: 1.6rem;
-            font-weight: 800;
-            color: var(--primary);
+        /* ── Hash copy ── */
+        .hash-copy {
+            cursor: pointer;
+            transition: .2s
         }
 
-        .stat-box.accent .stat-num-sm {
-            color: var(--accent);
-        }
-
-        .stat-box.green .stat-num-sm {
-            color: #047857;
-        }
-
-        .stat-label-sm {
-            font-size: 0.75rem;
-            color: var(--text3);
-            margin-top: 3px;
-        }
-
-        /* LOADING */
-        .loading-row td {
-            text-align: center;
-            color: var(--text3);
-            padding: 30px;
-        }
-
-        @media(max-width:768px) {
-
-            .gov-bar,
-            .header {
-                padding: 8px 16px;
-            }
-
-            .nav {
-                padding: 0 12px;
-            }
-
-            .main {
-                padding: 20px 12px 40px;
-            }
-
-            .form-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .stats-row {
-                grid-template-columns: 1fr 1fr;
-            }
-
-            .header-title h1 {
-                font-size: 0.9rem;
-            }
+        .hash-copy:hover {
+            color: var(--cyan)
         }
     </style>
 </head>
 
 <body>
 
-    <!-- Gov Bar -->
-    <div class="gov-bar">
-        <span>🇮🇳 Government of India — Ministry of Education | BlockVerify Admin Portal</span>
-        <span id="govbar-time"></span>
-    </div>
-
-    <!-- Header -->
-    <div class="header">
-        <div class="header-left">
-            <div class="emblem"><i class="fas fa-landmark"></i></div>
-            <div class="header-title">
-                <h1>BlockVerify — University Administration Panel</h1>
-                <p>Ministry of Education | Secure Certificate Issuance System | Blockchain Powered</p>
-            </div>
-        </div>
-        <div class="header-right">
-            <div class="uni-badge">
-                <i class="fas fa-university"></i>
-                <div>
-                    <div class="uni-badge-name" id="uniName">Loading...</div>
-                    <div class="uni-badge-sub">Authenticated Administrator</div>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- Nav -->
-    <div class="nav">
-        <a href="/"><i class="fas fa-home"></i> Home</a>
-        <a href="/dashboard.html"><i class="fas fa-chart-line"></i> Dashboard</a>
-        <a href="/admin.html" class="active"><i class="fas fa-plus-circle"></i> Issue Certificate</a>
-        <a href="/degrees.html"><i class="fas fa-graduation-cap"></i> My Degrees</a>
-        <a href="/blockchain.html"><i class="fas fa-link"></i> Blockchain</a>
-        <a href="/institutions.html"><i class="fas fa-building"></i> Institutions</a>
-        <a href="#" class="logout-nav" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
-    </div>
-
-    <!-- Main -->
-    <div class="main">
-
-        <div class="page-title">
-            <i class="fas fa-file-certificate" style="color:var(--accent)"></i>
-            Issue New Certificate
+    <nav>
+        <div class="logo">⬡ BLOCKVERIFY</div>
+        <div class="nav-right">
+            <span class="nav-badge" id="networkBadge">⬡ LOCAL</span>
+            <span class="nav-badge" id="userBadge">—</span>
+            <button id="logoutBtn" onclick="logout()">Logout</button>
         </div>
+    </nav>
 
-        <!-- Stats Row -->
-        <div class="stats-row">
-            <div class="stat-box">
-                <div class="stat-num-sm" id="totalIssued">--</div>
-                <div class="stat-label-sm">Total Issued</div>
-            </div>
-            <div class="stat-box accent">
-                <div class="stat-num-sm" id="totalPending">--</div>
-                <div class="stat-label-sm">Pending Verification</div>
-            </div>
-            <div class="stat-box green">
-                <div class="stat-num-sm" id="totalVerified">--</div>
-                <div class="stat-label-sm">Verified</div>
-            </div>
-        </div>
+    <div class="layout">
 
-        <!-- Issue Card -->
-        <div class="issue-card">
-            <div class="card-header">
-                <i class="fas fa-file-signature"></i>
-                Issue New Degree Certificate
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-section">Navigation</div>
+            <div class="nav-item active" onclick="showPanel('issue')"><span class="icon">✦</span> Issue Certificate
             </div>
-            <div class="card-body">
+            <div class="nav-item" onclick="showPanel('certs')"><span class="icon">◈</span> Certificates</div>
+            <div class="nav-item" onclick="showPanel('revoked')"><span class="icon">✕</span> Revoked</div>
+            <div class="sidebar-section">System</div>
+            <div class="nav-item" onclick="window.open('/blockchain.html')"><span class="icon">⛓</span> Blockchain Feed
+            </div>
+            <div class="nav-item" onclick="window.open('/student.html')"><span class="icon">◎</span> Verify Portal</div>
+            <div style="flex:1"></div>
+            <div
+                style="padding:.75rem;background:var(--bg2);border-radius:var(--r);border:1px solid var(--border);margin-top:auto">
+                <div style="font-size:.65rem;color:var(--text3);margin-bottom:.3rem">CONTRACT</div>
+                <div id="contractAddr"
+                    style="font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--cyan2);word-break:break-all">
+                    Loading…</div>
+            </div>
+        </aside>
 
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label><i class="fas fa-user"></i> Student Full Name</label>
-                        <input type="text" id="studentName" placeholder="e.g. Rahul Sharma" autocomplete="off">
+        <!-- Main -->
+        <main>
+
+            <!-- Stats -->
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Issued</div>
+                    <div class="stat-value" id="totalIssued">—</div>
+                    <div class="stat-sub">Certificates on-chain</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Verified</div>
+                    <div class="stat-value green" id="totalVerified">—</div>
+                    <div class="stat-sub">Successful verifications</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Revoked</div>
+                    <div class="stat-value red" id="totalRevoked">—</div>
+                    <div class="stat-sub">Revocation actions</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Institutions</div>
+                    <div class="stat-value purple" id="totalIssuers">—</div>
+                    <div class="stat-sub">Registered issuers</div>
+                </div>
+            </div>
+
+            <!-- Issue Panel -->
+            <div id="panel-issue" class="panel">
+                <div class="panel-head">
+                    <span class="panel-title">✦ Issue New Certificate</span>
+                    <span class="badge badge-pending"><span class="dot"></span> On-Chain</span>
+                </div>
+                <div class="panel-body">
+                    <div class="form-grid">
+                        <div class="field">
+                            <label>Student Name</label>
+                            <input type="text" id="studentName" placeholder="Full legal name">
+                        </div>
+                        <div class="field">
+                            <label>Course / Degree</label>
+                            <input type="text" id="courseName" placeholder="e.g. B.Tech Computer Science">
+                        </div>
+                        <div class="field full">
+                            <label>Certificate File</label>
+                            <div class="drop-zone" id="dropZone">
+                                <input type="file" id="certFile" accept=".pdf,.png,.jpg"
+                                    onchange="handleFile(this.files[0])">
+                                <div class="drop-icon">📄</div>
+                                <div class="drop-text">Drop certificate file here or click to browse</div>
+                                <div class="drop-file" id="dropFileName"></div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="form-group">
-                        <label><i class="fas fa-book"></i> Course / Degree</label>
-                        <input type="text" id="courseName" placeholder="e.g. B.Tech Computer Science"
-                            autocomplete="off">
+                    <div id="hashPreview"
+                        style="display:none;margin:.75rem 0;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:.75rem">
+                        <div style="font-size:.68rem;color:var(--text3);margin-bottom:.3rem">SHA-256 FINGERPRINT</div>
+                        <div id="hashValue"
+                            style="font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--cyan);word-break:break-all">
+                        </div>
+                    </div>
+                    <div id="issueProgress" style="display:none;margin:.5rem 0">
+                        <div style="font-size:.75rem;color:var(--text2);margin-bottom:.3rem" id="issueStatus">Preparing…
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill" style="width:0%"></div>
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:.75rem;margin-top:1.25rem">
+                        <button class="btn btn-primary" id="issueBtn" onclick="issueCertificate()" disabled>
+                            <span id="issueBtnText">✦ Issue Certificate</span>
+                        </button>
+                        <button class="btn btn-ghost" onclick="clearForm()">Clear</button>
                     </div>
                 </div>
-
-                <label for="file" class="upload-area" id="uploadArea">
-                    <i class="fas fa-cloud-upload-alt"></i>
-                    <h4>Upload Certificate Document</h4>
-                    <p>PDF, JPG, PNG — Max 10MB — Click to browse or drag & drop</p>
-                    <div class="file-selected" id="fileName"></div>
-                </label>
-                <input type="file" id="file" accept=".pdf,.png,.jpg,.jpeg" onchange="showFileName()">
-
-                <button class="submit-btn" onclick="uploadCertificate()" id="submitBtn">
-                    <i class="fas fa-paper-plane"></i>
-                    Issue Certificate on Blockchain
-                </button>
-
-                <div id="alertBox"></div>
             </div>
-        </div>
 
-        <!-- Recent Certificates -->
-        <div class="recent-card">
-            <div class="recent-header">
-                <span><i class="fas fa-history"></i> Recently Issued Certificates</span>
-                <button class="refresh-btn" onclick="loadRecentCerts()">
-                    <i class="fas fa-sync-alt"></i> Refresh
-                </button>
+            <!-- Certificates Panel -->
+            <div id="panel-certs" class="panel">
+                <div class="panel-head">
+                    <span class="panel-title">◈ Issued Certificates</span>
+                    <button class="btn btn-ghost btn-sm" onclick="loadCerts()">↻ Refresh</button>
+                </div>
+                <div class="panel-body" style="padding:0">
+                    <div style="overflow-x:auto">
+                        <table class="cert-table">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Course</th>
+                                    <th>Hash</th>
+                                    <th>IPFS</th>
+                                    <th>Status</th>
+                                    <th>Issued</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="certsBody">
+                                <tr>
+                                    <td colspan="7">
+                                        <div class="empty">
+                                            <div class="empty-icon">◈</div>
+                                            <div class="empty-text">Loading certificates…</div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Student</th>
-                        <th>Course</th>
-                        <th>Hash</th>
-                        <th>Status</th>
-                        <th>Issued On</th>
-                        <th>PDF</th>
-                    </tr>
-                </thead>
-                <tbody id="recentTable">
-                    <tr class="loading-row">
-                        <td colspan="6"><i class="fas fa-spinner fa-spin"></i> Loading...</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
 
+            <!-- Revoked Panel -->
+            <div id="panel-revoked" class="panel" style="display:none">
+                <div class="panel-head">
+                    <span class="panel-title" style="color:var(--red)">✕ Revocation Log</span>
+                    <button class="btn btn-ghost btn-sm" onclick="loadCerts()">↻ Refresh</button>
+                </div>
+                <div class="panel-body" style="padding:0">
+                    <table class="cert-table">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Hash</th>
+                                <th>Reason</th>
+                                <th>Revoked At</th>
+                                <th>Tx Hash</th>
+                            </tr>
+                        </thead>
+                        <tbody id="revokedBody">
+                            <tr>
+                                <td colspan="5">
+                                    <div class="empty">
+                                        <div class="empty-text">No revocations</div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Live Sidebar -->
+        <aside class="live-sidebar" id="liveSidebar">
+            <div class="live-title"><span class="live-dot"></span> LIVE CHAIN FEED</div>
+            <div id="liveEvents">
+                <div style="color:var(--text3);font-size:.75rem;text-align:center;padding:2rem 0">Connecting…</div>
+            </div>
+        </aside>
     </div>
 
+    <!-- QR Modal -->
+    <div class="modal-overlay" id="qrModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModal('qrModal')">✕</button>
+            <h2>◈ CERTIFICATE ISSUED</h2>
+            <div class="qr-box"><img id="qrImage" src="" alt="QR Code"></div>
+            <div class="url-row">
+                <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="qrUrl">—</span>
+                <button class="btn-icon" onclick="copyText('qrUrl')" title="Copy URL">⧉</button>
+            </div>
+            <div style="font-size:.72rem;color:var(--text3);margin-bottom:.75rem">
+                <span>Hash: </span><span id="qrHash"
+                    style="font-family:'JetBrains Mono',monospace;color:var(--cyan2)"></span>
+            </div>
+            <div id="qrIpfs" style="display:none"></div>
+            <div style="display:flex;gap:.75rem;margin-top:1rem">
+                <button class="btn btn-primary" style="flex:1" onclick="downloadQR()">⬇ Download QR</button>
+                <button class="btn btn-ghost" onclick="copyText('qrUrl')">⧉ Copy URL</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Revoke Modal -->
+    <div class="modal-overlay" id="revokeModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModal('revokeModal')">✕</button>
+            <h2>⚠ REVOKE CERTIFICATE</h2>
+            <div class="revoke-warn">
+                This action is <strong>irreversible</strong>. The certificate will be permanently
+                revoked on the blockchain. All future verifications will show it as invalid.
+            </div>
+            <div class="revoke-cert-info" id="revokeCertInfo"></div>
+            <input type="hidden" id="revokeHash">
+            <div class="field" style="margin-bottom:1rem">
+                <label>Revocation Reason</label>
+                <input type="text" id="revokeReason" placeholder="e.g. Issued in error / Academic misconduct">
+            </div>
+            <div style="display:flex;gap:.75rem">
+                <button class="btn btn-danger" style="flex:1" id="revokeConfirmBtn" onclick="executeRevoke()">
+                    <span id="revokeBtnText">✕ Confirm Revocation</span>
+                </button>
+                <button class="btn btn-ghost" onclick="closeModal('revokeModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
     <script>
-        const API_BASE = "/api";
-        const token = localStorage.getItem("token");
+        // ── Auth guard ────────────────────────────────────────────────────────────
+        const token = localStorage.getItem('token');
+        if (!token) location.href = '/login.html';
+        const userData = (() => { try { return JSON.parse(atob(token.split('.')[1])); } catch { return {}; } })();
+        document.getElementById('userBadge').textContent = userData.username || 'Admin';
 
-        // ── Auth check
-        if (!token) {
-            alert("Please login first!");
-            window.location.href = "/login.html";
+        function logout() { localStorage.clear(); location.href = '/login.html'; }
+
+        // ── API helper ────────────────────────────────────────────────────────────
+        async function api(method, path, body, multipart) {
+            const opts = { method, headers: { Authorization: 'Bearer ' + token } };
+            if (body && !multipart) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
+            if (multipart) opts.body = body;
+            const r = await fetch('/api' + path, opts);
+            return r.json();
         }
 
-        // ── University name
-        let username = "University";
-        if (token) {
+        // ── Panel navigation ──────────────────────────────────────────────────────
+        function showPanel(name) {
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            ['issue', 'certs', 'revoked'].forEach(p => {
+                const el = document.getElementById('panel-' + p);
+                if (el) el.style.display = p === name ? '' : 'none';
+            });
+            if (name === 'certs' || name === 'revoked') loadCerts();
+        }
+
+        // ── Stats ─────────────────────────────────────────────────────────────────
+      async function loadStats() {
             try {
-                const payload = JSON.parse(atob(token.split('.')[1]));
-                username = payload.username || "University";
-                document.getElementById('uniName').textContent = '🎓 ' + username;
-            } catch (e) { }
-        }
 
-        // ── Gov bar time
-        function updateTime() {
-            const now = new Date();
-            document.getElementById('govbar-time').textContent =
-                now.toLocaleDateString('en-IN') + ' ' + now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
-        }
-        updateTime();
-        setInterval(updateTime, 60000);
+                const r = await fetch('/api/public/stats');
+                const d = await r.json();
 
-        // ── File select
-        function showFileName() {
-            const file = document.getElementById("file").files[0];
-            const area = document.getElementById("uploadArea");
-            const name = document.getElementById("fileName");
-            if (file) {
-                name.textContent = "📄 " + file.name + " (" + (file.size / 1024).toFixed(1) + " KB)";
-                area.style.borderColor = "var(--primary)";
-                area.style.background = "#eff6ff";
-            } else {
-                name.textContent = "";
-                area.style.borderColor = "#cbd5e1";
-                area.style.background = "var(--input-bg)";
+                document.getElementById('totalIssued').textContent =
+                    d.totalCertificates ?? '—';
+
+                document.getElementById('totalVerified').textContent =
+                    d.verifiedCertificates ?? '—';
+
+                document.getElementById('totalRevoked').textContent =
+                    d.revokedCertificates ?? 0;
+
+                document.getElementById('totalIssuers').textContent =
+                    d.totalInstitutions ?? '—';
+
+            } catch (err) {
+
+                console.error('Stats Error:', err);
+
             }
         }
 
-        // ── Show alert
-        function showAlert(type, title, body) {
-            const box = document.getElementById("alertBox");
-            box.innerHTML = `
-        <div class="alert alert-${type}">
-            <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-times-circle'}"></i>
-            <div>
-                <div class="alert-title">${title}</div>
-                <div class="alert-body">${body}</div>
-            </div>
-        </div>
-    `;
-            box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        // ── Certs list ────────────────────────────────────────────────────────────
+        async function loadCerts() {
+            try {
+                const certs = await api('GET', '/certificate/list');
+                renderCerts(Array.isArray(certs) ? certs : (certs.certificates || []));
+            } catch (e) { toast('Failed to load certificates', 'error'); }
         }
 
-        // ── Issue Certificate
-        async function uploadCertificate() {
-            const studentName = document.getElementById("studentName").value.trim();
-            const courseName = document.getElementById("courseName").value.trim();
-            const file = document.getElementById("file").files[0];
-            const btn = document.getElementById("submitBtn");
-            const alertBox = document.getElementById("alertBox");
+        function renderCerts(certs) {
+            const body = document.getElementById('certsBody');
+            const rBody = document.getElementById('revokedBody');
+            if (!certs.length) {
+                body.innerHTML = `<tr><td colspan="7"><div class="empty"><div class="empty-icon">◈</div><div class="empty-text">No certificates issued yet</div></div></td></tr>`;
+                rBody.innerHTML = `<tr><td colspan="5"><div class="empty"><div class="empty-text">No revocations</div></div></td></tr>`;
+                return;
+            }
 
-            alertBox.innerHTML = "";
+            const active = certs.filter(c => !c.revoked);
+            const revoked = certs.filter(c => c.revoked);
 
-            if (!studentName) { showAlert('error', 'Missing Field', 'Please enter Student Name'); return; }
-            if (!courseName) { showAlert('error', 'Missing Field', 'Please enter Course / Degree name'); return; }
-            if (!file) { showAlert('error', 'Missing Field', 'Please upload certificate document'); return; }
+            body.innerHTML = active.map(c => `
+    <tr>
+      <td>${esc(c.studentName)}</td>
+      <td>${esc(c.courseName)}</td>
+      <td class="hash hash-copy" onclick="copyRaw('${c.hash}')" title="Click to copy">${c.hash?.slice(0, 12)}…</td>
+      <td>${c.ipfsCID
+                    ? `<a href="https://gateway.pinata.cloud/ipfs/${c.ipfsCID}" target="_blank" class="badge badge-ipfs">IPFS ↗</a>`
+                    : '<span style="color:var(--text3);font-size:.72rem">—</span>'
+                }</td>
+      <td><span class="badge badge-issued"><span class="dot"></span> Issued</span></td>
+      <td style="color:var(--text2);font-size:.75rem">${fmtDate(c.issuedAt || c.createdAt)}</td>
+      <td>
+        <div style="display:flex;gap:.4rem">
+          <button class="btn btn-ghost btn-sm" onclick="showQR(${JSON.stringify(c).split('"').join("'")})">QR</button>
+          <button class="btn btn-danger btn-sm" onclick='openRevokeModal(${JSON.stringify(c)})'>Revoke</button>
+        </div>
+      </td>
+    </tr>`).join('') || `<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:1.5rem">All certificates have been revoked</td></tr>`;
 
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing on Blockchain...';
+            rBody.innerHTML = revoked.map(c => `
+    <tr>
+      <td>${esc(c.studentName)}</td>
+      <td class="hash">${c.hash?.slice(0, 16)}…</td>
+      <td style="color:var(--orange)">${esc(c.revokedReason || '—')}</td>
+      <td style="color:var(--text2);font-size:.75rem">${fmtDate(c.revokedAt)}</td>
+      <td>${c.revokeTxHash
+                    ? `<a href="https://sepolia.etherscan.io/tx/${c.revokeTxHash}" target="_blank"
+             style="font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--text3)">${c.revokeTxHash.slice(0, 12)}…↗</a>`
+                    : '<span style="color:var(--text3)">local</span>'
+                }</td>
+    </tr>`).join('') || `<tr><td colspan="5" style="text-align:center;color:var(--text3);padding:1.5rem">No revocations</td></tr>`;
+        }
+
+        // ── File / hash ───────────────────────────────────────────────────────────
+        let fileBuffer = null, fileHash = null, fileObj = null;
+
+        function handleFile(file) {
+            if (!file) return;
+            fileObj = file;
+            document.getElementById('dropFileName').textContent = file.name;
+            const reader = new FileReader();
+            reader.onload = async e => {
+                fileBuffer = e.target.result;
+                const hashArr = await crypto.subtle.digest('SHA-256', fileBuffer);
+                fileHash = Array.from(new Uint8Array(hashArr)).map(b => b.toString(16).padStart(2, '0')).join('');
+                document.getElementById('hashValue').textContent = fileHash;
+                document.getElementById('hashPreview').style.display = '';
+                document.getElementById('issueBtn').disabled = false;
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        // ── Issue ─────────────────────────────────────────────────────────────────
+        async function issueCertificate() {
+            const studentName = document.getElementById('studentName').value.trim();
+            const courseName = document.getElementById('courseName').value.trim();
+            if (!studentName || !courseName) return toast('Enter student name and course', 'error');
+            if (!fileHash) return toast('Select a certificate file', 'error');
+
+            document.getElementById('issueBtn').disabled = true;
+            document.getElementById('issueBtnText').innerHTML = '<span class="spinner"></span> Issuing…';
+            document.getElementById('issueProgress').style.display = '';
+            const setP = (pct, msg) => {
+                document.getElementById('progressFill').style.width = pct + '%';
+                document.getElementById('issueStatus').textContent = msg;
+            };
 
             try {
-                // SHA-256 hash
-                const buffer = await file.arrayBuffer();
-                const hashBuffer = await crypto.subtle.digest("SHA-256", buffer);
-                const hash = Array.from(new Uint8Array(hashBuffer))
-                    .map(b => b.toString(16).padStart(2, "0")).join("");
-
-                const res = await fetch(`${API_BASE}/certificate/issue`, {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "Authorization": "Bearer " + token
-                    },
-                    body: JSON.stringify({ filename: file.name, studentName, courseName, hash })
+                setP(20, 'Submitting to blockchain…');
+                const d = await api('POST', '/certificate/issue', {
+                    filename: fileObj.name, studentName, courseName, hash: fileHash
                 });
+                if (!d.success) throw new Error(d.error || 'Issue failed');
+                setP(100, 'Certificate issued!');
+                await loadStats(); await loadCerts();
+                openQRModal(d);
+                toast('Certificate issued on-chain ✓', 'success');
+            } catch (e) {
+                toast('Error: ' + e.message, 'error');
+            } finally {
+                document.getElementById('issueBtn').disabled = false;
+                document.getElementById('issueBtnText').textContent = '✦ Issue Certificate';
+                document.getElementById('issueProgress').style.display = 'none';
+            }
+        }
 
-                if (res.status === 401) {
-                    localStorage.removeItem("token");
-                    window.location.href = "/login.html";
-                    return;
-                }
+        function clearForm() {
+            document.getElementById('studentName').value = '';
+            document.getElementById('courseName').value = '';
+            document.getElementById('certFile').value = '';
+            document.getElementById('dropFileName').textContent = '';
+            document.getElementById('hashPreview').style.display = 'none';
+            document.getElementById('issueBtn').disabled = true;
+            fileBuffer = fileHash = fileObj = null;
+        }
 
-                const data = await res.json();
+        // ── QR Modal ──────────────────────────────────────────────────────────────
+     function openQRModal(d) {
+            document.getElementById('qrImage').src = d.qrDataUrl || '';
+            document.getElementById('qrUrl').textContent = d.verifyUrl || '';
+            document.getElementById('qrHash').textContent = (d.hash || '').slice(0, 20) + '…';
 
-                if (data.success) {
-                    showAlert('success',
-                        '✅ Certificate Issued Successfully on Blockchain!',
-                        `
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
-                    <div><b>Student:</b> ${studentName}</div>
-                    <div><b>Course:</b> ${courseName}</div>
-                    <div><b>Tx Hash:</b> <span style="font-family:monospace; font-size:0.75rem;">${(data.txHash || '').substring(0, 30)}...</span></div>
-                    <div><b>Hash:</b> <span style="font-family:monospace; font-size:0.75rem;">${(data.hash || '').substring(0, 20)}...</span></div>
-                </div>
-                <div style="margin-top:10px; display:flex; gap:10px; flex-wrap:wrap;">
-                    <a href="${data.pdf}" target="_blank" style="background:var(--primary); color:white; padding:6px 16px; border-radius:5px; font-size:0.82rem;">📄 View PDF</a>
-                    ${data.etherscan ? `<a href="${data.etherscan}" target="_blank" style="background:#f97316; color:white; padding:6px 16px; border-radius:5px; font-size:0.82rem;">🔗 Etherscan</a>` : ''}
-                </div>
-                `
-                    );
-                    // Reset form
-                    document.getElementById("studentName").value = "";
-                    document.getElementById("courseName").value = "";
-                    document.getElementById("file").value = "";
-                    showFileName();
-                    // Reload stats & table
-                    loadStats();
-                    loadRecentCerts();
-                } else {
-                    showAlert('error', '❌ Certificate Issue Failed', data.error || data.message || 'Unknown error occurred');
-                }
+            const ipfsEl = document.getElementById('qrIpfs');
 
-            } catch (err) {
-                console.error(err);
-                showAlert('error', '❌ Network Error', err.message);
+            if (d.ipfsCID) {
+                ipfsEl.style.display = '';
+                ipfsEl.innerHTML = `
+        <div class="cid-row">
+            <a href="https://gateway.pinata.cloud/ipfs/${d.ipfsCID}" target="_blank">${d.ipfsCID}</a>
+            <button class="btn-icon" onclick="navigator.clipboard.writeText('${d.ipfsCID}')">⧉</button>
+        </div>`;
+            } else {
+                ipfsEl.style.display = 'none';
+            }
+
+            openModal('qrModal');
+        }
+
+        function showQR(c) {
+            const certStr = typeof c === 'string' ? c.split("'").join('"') : null;
+            const cert = certStr ? JSON.parse(certStr) : c;
+            document.getElementById('qrImage').src = cert.qrDataUrl || '';
+            document.getElementById('qrUrl').textContent = cert.verifyUrl || '—';
+            document.getElementById('qrHash').textContent = (cert.hash || '').slice(0, 20) + '…';
+            const ipfsEl = document.getElementById('qrIpfs');
+            if (cert.ipfsCID) {
+                ipfsEl.style.display = '';
+                ipfsEl.innerHTML = `<div class="cid-row">
+      <a href="https://gateway.pinata.cloud/ipfs/${cert.ipfsCID}" target="_blank">${cert.ipfsCID}</a>
+      <button class="btn-icon" onclick="navigator.clipboard.writeText('${cert.ipfsCID}')">⧉</button>
+    </div>`;
+            } else ipfsEl.style.display = 'none';
+            openModal('qrModal');
+        }
+
+        function downloadQR() {
+            const img = document.getElementById('qrImage');
+            if (!img.src) return;
+            const a = document.createElement('a'); a.href = img.src; a.download = 'qr-certificate.png'; a.click();
+        }
+
+        // ── Revoke ────────────────────────────────────────────────────────────────
+        function openRevokeModal(cert) {
+            const c = typeof cert === 'string' ? JSON.parse(cert) : cert;
+            document.getElementById('revokeHash').value = c.hash;
+            document.getElementById('revokeCertInfo').innerHTML =
+                `Student: ${esc(c.studentName)}<br>Course: ${esc(c.courseName)}<br>Hash: ${c.hash?.slice(0, 24)}…`;
+            document.getElementById('revokeReason').value = '';
+            openModal('revokeModal');
+        }
+
+        async function executeRevoke() {
+            const hash = document.getElementById('revokeHash').value;
+            const reason = document.getElementById('revokeReason').value.trim() || 'Revoked by issuer';
+            const btn = document.getElementById('revokeConfirmBtn');
+            btn.disabled = true;
+            document.getElementById('revokeBtnText').innerHTML = '<span class="spinner"></span> Revoking…';
+            try {
+                const d = await api('POST', '/certificate/revoke', { hash, reason });
+                if (!d.success) throw new Error(d.error || 'Revoke failed');
+                closeModal('revokeModal');
+                toast(`✕ Certificate revoked: ${d.student || ''}`, 'error');
+                await loadStats(); await loadCerts();
+            } catch (e) {
+                toast('Revoke failed: ' + e.message, 'error');
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-paper-plane"></i> Issue Certificate on Blockchain';
+                document.getElementById('revokeBtnText').textContent = '✕ Confirm Revocation';
             }
         }
 
-        // ── Load Stats
-        async function loadStats() {
+        // ── Modals ────────────────────────────────────────────────────────────────
+        function openModal(id) { document.getElementById(id).classList.add('open'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+        // ── Socket.io Live Feed ───────────────────────────────────────────────────
+        const socket = io({ transports: ['websocket', 'polling'] });
+        const liveEl = document.getElementById('liveEvents');
+
+        socket.on('connect', () => liveEl.querySelector && liveEl.querySelectorAll('[data-connecting]').forEach(el => el.remove()));
+        socket.on('blockchain:history', events => {
+            liveEl.innerHTML = '';
+            (events || []).forEach(e => prependEvent(e, false));
+        });
+        socket.on('blockchain:event', e => { prependEvent(e, true); loadStats(); });
+
+        function prependEvent(e, animate) {
+            const isRevoke = e.event === 'CertificateRevoked';
+            const card = document.createElement('div');
+            card.className = `event-card ${isRevoke ? 'revoked' : 'issued'}${animate ? ' event-new' : ''}`;
+            card.innerHTML = `
+    <div class="event-type" style="color:${isRevoke ? 'var(--red)' : 'var(--green)'}">${e.event || 'EVENT'}</div>
+    <div>${esc(e.student || e.issuedBy || '—')}</div>
+    ${e.reason ? `<div style="color:var(--orange);font-size:.7rem">${esc(e.reason)}</div>` : ''}
+    <div class="event-hash">${e.hash?.slice(0, 20) || '—'}…</div>
+    <div class="event-time">${fmtDate(e.timestamp)}</div>`;
+            liveEl.prepend(card);
+            while (liveEl.children.length > 30) liveEl.removeChild(liveEl.lastChild);
+        }
+
+        // ── Contract address display ──────────────────────────────────────────────
+        async function loadContractAddr() {
             try {
-                const res = await fetch(`${API_BASE}/certificate/stats`, {
-                    headers: { "Authorization": "Bearer " + token }
-                });
-                const data = await res.json();
-                if (data.success) {
-                    document.getElementById("totalIssued").textContent = data.totalCertificates || 0;
-                    document.getElementById("totalPending").textContent = data.pendingRequests || 0;
-                    document.getElementById("totalVerified").textContent = data.verifiedCertificates || 0;
-                }
-            } catch (e) { console.error(e); }
+                const r = await fetch('/api/public/stats');
+                const d = await r.json();
+                if (d.contractAddress) document.getElementById('contractAddr').textContent = d.contractAddress;
+                if (d.network === 'sepolia') document.getElementById('networkBadge').textContent = '⬡ SEPOLIA';
+            } catch { }
         }
 
-        // ── Load Recent Certs
-        async function loadRecentCerts() {
-            const tbody = document.getElementById("recentTable");
-            tbody.innerHTML = `<tr class="loading-row"><td colspan="6"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr>`;
-            try {
-                const res = await fetch(`${API_BASE}/certificate/list`, {
-                    headers: { "Authorization": "Bearer " + token }
-                });
-                if (res.status === 401) { window.location.href = "/login.html"; return; }
-                const data = await res.json();
+        // ── Utils ─────────────────────────────────────────────────────────────────
+        function esc(s) { return String(s || '').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+        function fmtDate(d) { if (!d) return '—'; return new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); }
+        function copyRaw(text) { navigator.clipboard.writeText(text); toast('Copied!', 'success'); }
+        function copyText(id) { const el = document.getElementById(id); if (el) navigator.clipboard.writeText(el.textContent); toast('Copied!', 'success'); }
 
-                if (!data.success || !data.certificates || data.certificates.length === 0) {
-                    tbody.innerHTML = `<tr class="loading-row"><td colspan="6" style="color:var(--text3);">No certificates issued yet.</td></tr>`;
-                    return;
-                }
-
-                tbody.innerHTML = data.certificates.slice(0, 10).map(cert => `
-            <tr>
-                <td><b>${cert.studentName || "-"}</b></td>
-                <td>${cert.courseName || "-"}</td>
-                <td class="hash-cell">${(cert.hash || "").substring(0, 18)}...</td>
-                <td>
-                    <span class="status-badge ${cert.verified ? 'status-verified' : 'status-pending'}">
-                        <i class="fas ${cert.verified ? 'fa-check-circle' : 'fa-clock'}"></i>
-                        ${cert.verified ? "Verified" : "Pending"}
-                    </span>
-                </td>
-                <td style="color:var(--text3); font-size:0.8rem;">
-                    ${cert.createdAt ? new Date(cert.createdAt).toLocaleDateString('en-IN') : "-"}
-                </td>
-                <td>
-                    <a href="/certificates/${cert.hash}.pdf" target="_blank"
-                       style="background:var(--primary); color:white; padding:4px 12px; border-radius:4px; font-size:0.75rem; text-decoration:none;">
-                        📄 PDF
-                    </a>
-                </td>
-            </tr>
-        `).join("");
-
-            } catch (err) {
-                console.error(err);
-                tbody.innerHTML = `<tr class="loading-row"><td colspan="6" style="color:red;">⚠️ Failed to load</td></tr>`;
-            }
+        let toastTimer;
+        function toast(msg, type = 'success') {
+            const el = document.getElementById('toast');
+            el.textContent = msg; el.className = `toast ${type} show`;
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
         }
 
-        // ── Logout
-        function logout() {
-            if (confirm("Logout karna chahte hain?")) {
-                localStorage.removeItem("token");
-                window.location.href = "/login.html";
-            }
-        }
+        // ── Drag & drop ───────────────────────────────────────────────────────────
+        const dz = document.getElementById('dropZone');
+        dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag'); });
+        dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+        dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('drag'); if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
 
-        // ── Init
+        // ── Init ──────────────────────────────────────────────────────────────────
         loadStats();
-        loadRecentCerts();
+        loadCerts();
+        loadContractAddr();
     </script>
 </body>
 

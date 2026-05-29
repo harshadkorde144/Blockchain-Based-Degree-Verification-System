@@ -3,210 +3,1051 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Blockchain | BlockVerify</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>BlockVerify — Chain Explorer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=JetBrains+Mono:wght@300;400;500&family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
     <style>
-        body {
-            font-family: 'Segoe UI', sans-serif;
-            background: #f5f7fb;
+        :root {
+            --bg0: #020408;
+            --bg1: #080d14;
+            --bg2: #0d1520;
+            --bg3: #111c2a;
+            --cyan: #00e5ff;
+            --cyan2: #00b4cc;
+            --green: #00ff88;
+            --purple: #a855f7;
+            --red: #ff3355;
+            --orange: #ff8c00;
+            --text: #e2ecf5;
+            --text2: #7a9bb5;
+            --text3: #3d5a73;
+            --glass: rgba(0, 229, 255, 0.04);
+            --glass2: rgba(0, 229, 255, 0.08);
+            --border: rgba(0, 229, 255, 0.12);
+            --border2: rgba(0, 229, 255, 0.25);
+            --glow: 0 0 20px rgba(0, 229, 255, 0.15);
+            --r: 8px;
+            --r2: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
             margin: 0;
-            padding: 20px;
+            padding: 0
         }
 
-        h1 {
-            text-align: center;
-            margin-bottom: 25px;
-            color: #2563eb;
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg0);
+            color: var(--text);
+            min-height: 100vh;
+            background-image:
+                radial-gradient(ellipse 120% 40% at 50% -10%, rgba(0, 229, 255, 0.07) 0%, transparent 55%),
+                radial-gradient(ellipse 50% 50% at 95% 90%, rgba(168, 85, 247, 0.06) 0%, transparent 50%);
+            overflow-x: hidden;
         }
 
-        .card {
-            background: white;
-            border-radius: 12px;
-            padding: 20px;
-            margin-bottom: 20px;
-            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.05);
+        ::selection {
+            background: rgba(0, 229, 255, 0.3)
         }
 
-        .section-title {
-            font-size: 20px;
-            font-weight: 600;
-            margin-bottom: 15px;
-            color: #1f2937;
+        ::-webkit-scrollbar {
+            width: 5px
         }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            background: white;
-            border-radius: 10px;
-            overflow: hidden;
+        ::-webkit-scrollbar-thumb {
+            background: var(--border2);
+            border-radius: 3px
         }
 
-        thead {
-            background: #2563eb;
-            color: white;
-        }
-
-        th,
-        td {
-            padding: 14px 16px;
-            text-align: left;
-            font-size: 0.95rem;
-        }
-
-        tbody tr:nth-child(even) {
-            background: #f9fafb;
-        }
-
-        tbody tr:hover {
-            background: #e0e7ff;
-        }
-
-        a {
-            color: #2563eb;
-            text-decoration: none;
-            font-weight: 600;
-        }
-
-        a:hover {
-            text-decoration: underline;
-        }
-
-        .verify-box {
+        /* ── Nav ── */
+        nav {
             display: flex;
-            gap: 10px;
-            margin-bottom: 15px;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            height: 58px;
+            background: rgba(8, 13, 20, 0.92);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(20px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
         }
 
-        .verify-box input {
+        .logo {
+            font-family: 'Orbitron', monospace;
+            font-weight: 900;
+            font-size: 1rem;
+            background: linear-gradient(135deg, var(--cyan), var(--purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: .1em;
+        }
+
+        .nav-links a {
+            font-size: .8rem;
+            color: var(--text2);
+            text-decoration: none;
+            padding: .4rem .75rem;
+            border-radius: var(--r);
+            transition: .2s
+        }
+
+        .nav-links a:hover {
+            color: var(--cyan);
+            background: var(--glass)
+        }
+
+        .live-indicator {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .72rem;
+            color: var(--text2)
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--text3);
+            box-shadow: 0 0 0 0 transparent;
+            transition: .3s
+        }
+
+        .live-dot.on {
+            background: var(--green);
+            box-shadow: 0 0 8px var(--green);
+            animation: livePulse 1.5s infinite
+        }
+
+        @keyframes livePulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 6px var(--green)
+            }
+
+            50% {
+                box-shadow: 0 0 14px var(--green), 0 0 24px rgba(0, 255, 136, 0.4)
+            }
+        }
+
+        /* ── Page header ── */
+        .page-header {
+            padding: 3.5rem 2rem 2rem;
+            text-align: center
+        }
+
+        .page-eyebrow {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .7rem;
+            color: var(--cyan);
+            letter-spacing: .2em;
+            text-transform: uppercase;
+            margin-bottom: .75rem;
+            opacity: .8
+        }
+
+        .page-title {
+            font-family: 'Orbitron', monospace;
+            font-size: clamp(1.5rem, 3vw, 2.2rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, #fff 30%, var(--cyan) 80%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: .5rem
+        }
+
+        .page-sub {
+            color: var(--text2);
+            font-size: .88rem
+        }
+
+        /* ── Stats row ── */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            max-width: 900px;
+            margin: 0 auto 2.5rem;
+            padding: 0 2rem;
+        }
+
+        @media(max-width:700px) {
+            .stats-row {
+                grid-template-columns: repeat(2, 1fr)
+            }
+        }
+
+        .stat-box {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: var(--r2);
+            padding: 1rem 1.25rem;
+            position: relative;
+            overflow: hidden;
+            transition: .3s;
+        }
+
+        .stat-box::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+            opacity: .5;
+        }
+
+        .stat-box:hover {
+            border-color: var(--border2);
+            box-shadow: var(--glow)
+        }
+
+        .stat-box-label {
+            font-size: .65rem;
+            color: var(--text3);
+            text-transform: uppercase;
+            letter-spacing: .1em;
+            margin-bottom: .4rem
+        }
+
+        .stat-box-value {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--cyan)
+        }
+
+        .stat-box-value.g {
+            color: var(--green)
+        }
+
+        .stat-box-value.p {
+            color: var(--purple)
+        }
+
+        .stat-box-value.r {
+            color: var(--red)
+        }
+
+        /* ── Main layout ── */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem 4rem;
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 1.5rem
+        }
+
+        @media(max-width:900px) {
+            .container {
+                grid-template-columns: 1fr
+            }
+        }
+
+        /* ── Panel ── */
+        .panel {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: var(--r2);
+            overflow: hidden
+        }
+
+        .panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: .9rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            background: rgba(0, 0, 0, 0.25)
+        }
+
+        .panel-title {
+            font-family: 'Orbitron', monospace;
+            font-size: .72rem;
+            font-weight: 700;
+            letter-spacing: .1em;
+            color: var(--cyan)
+        }
+
+        /* ── Event timeline ── */
+        .events-list {
+            padding: .75rem
+        }
+
+        .event-item {
+            display: flex;
+            gap: .9rem;
+            padding: .75rem;
+            margin-bottom: .4rem;
+            border-radius: var(--r);
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid transparent;
+            transition: .2s;
+            cursor: default;
+            animation: eventIn .3s ease;
+        }
+
+        .event-item:hover {
+            border-color: var(--border);
+            background: var(--glass2)
+        }
+
+        @keyframes eventIn {
+            from {
+                opacity: 0;
+                transform: translateX(-8px)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        .event-item.new-event {
+            animation: eventInNew .5s ease
+        }
+
+        @keyframes eventInNew {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+                background: rgba(0, 229, 255, 0.08)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        .event-indicator {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 2px
+        }
+
+        .event-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0
+        }
+
+        .event-dot.issued {
+            background: var(--green);
+            box-shadow: 0 0 8px rgba(0, 255, 136, .5)
+        }
+
+        .event-dot.revoked {
+            background: var(--red);
+            box-shadow: 0 0 8px rgba(255, 51, 85, .5)
+        }
+
+        .event-line {
+            width: 1px;
+            background: var(--border);
             flex: 1;
-            padding: 12px;
-            border: 2px solid #e2e8f0;
-            border-radius: 8px;
+            margin-top: 4px;
+            min-height: 16px
         }
 
-        .verify-box button {
-            padding: 12px 20px;
-            background: #2563eb;
-            color: white;
+        .event-body {
+            flex: 1;
+            min-width: 0
+        }
+
+        .event-type {
+            font-family: 'Orbitron', monospace;
+            font-size: .65rem;
+            font-weight: 700;
+            letter-spacing: .08em;
+            margin-bottom: .3rem
+        }
+
+        .event-type.issued {
+            color: var(--green)
+        }
+
+        .event-type.revoked {
+            color: var(--red)
+        }
+
+        .event-student {
+            font-size: .82rem;
+            color: var(--text);
+            margin-bottom: .2rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis
+        }
+
+        .event-reason {
+            font-size: .75rem;
+            color: var(--orange);
+            margin-bottom: .2rem
+        }
+
+        .event-hash {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .7rem;
+            color: var(--text3);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis
+        }
+
+        .event-meta {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            margin-top: .35rem;
+            flex-wrap: wrap
+        }
+
+        .event-time {
+            font-size: .68rem;
+            color: var(--text3)
+        }
+
+        .event-tx a {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .68rem;
+            color: var(--cyan2);
+            text-decoration: none
+        }
+
+        .event-tx a:hover {
+            text-decoration: underline
+        }
+
+        /* ── Verify sidebar ── */
+        .verify-box {
+            padding: 1.25rem
+        }
+
+        .verify-label {
+            font-size: .72rem;
+            color: var(--text2);
+            letter-spacing: .04em;
+            margin-bottom: .5rem;
+            display: block
+        }
+
+        .verify-input {
+            width: 100%;
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            color: var(--text);
+            padding: .65rem .9rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .75rem;
+            outline: none;
+            transition: .2s;
+            margin-bottom: .75rem
+        }
+
+        .verify-input:focus {
+            border-color: var(--cyan);
+            box-shadow: 0 0 0 3px rgba(0, 229, 255, .07)
+        }
+
+        .btn-verify {
+            width: 100%;
+            padding: .7rem;
+            background: linear-gradient(135deg, var(--cyan), var(--cyan2));
+            color: #000;
             border: none;
-            border-radius: 8px;
+            border-radius: var(--r);
+            font-weight: 700;
+            font-size: .85rem;
             cursor: pointer;
+            transition: .2s;
+            font-family: 'Inter', sans-serif;
         }
 
-        .verify-box button:hover {
-            background: #1e40af;
+        .btn-verify:hover:not(:disabled) {
+            box-shadow: 0 0 20px rgba(0, 229, 255, .4)
         }
 
-        #verifyResult {
-            margin-top: 15px;
-            padding: 10px;
-            font-weight: 500;
+        .btn-verify:disabled {
+            opacity: .35;
+            cursor: not-allowed
+        }
+
+        /* ── Verify result ── */
+        .mini-result {
+            border-radius: var(--r);
+            padding: .9rem;
+            margin-top: .9rem;
+            border: 1px solid;
+            font-size: .8rem;
+            animation: eventIn .3s ease
+        }
+
+        .mini-valid {
+            background: rgba(0, 255, 136, .05);
+            border-color: rgba(0, 255, 136, .3)
+        }
+
+        .mini-invalid {
+            background: rgba(255, 51, 85, .05);
+            border-color: rgba(255, 51, 85, .3)
+        }
+
+        .mini-revoked {
+            background: rgba(255, 140, 0, .05);
+            border-color: rgba(255, 140, 0, .4)
+        }
+
+        .mini-title {
+            font-family: 'Orbitron', monospace;
+            font-size: .68rem;
+            font-weight: 700;
+            margin-bottom: .5rem
+        }
+
+        .mini-valid .mini-title {
+            color: var(--green)
+        }
+
+        .mini-invalid .mini-title {
+            color: var(--red)
+        }
+
+        .mini-revoked .mini-title {
+            color: var(--orange)
+        }
+
+        .mini-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: .25rem;
+            font-size: .75rem
+        }
+
+        .mini-row .k {
+            color: var(--text3)
+        }
+
+        .mini-row .v {
+            color: var(--text);
+            text-align: right;
+            max-width: 60%;
+            word-break: break-all
+        }
+
+        /* ── Filter bar ── */
+        .filter-bar {
+            display: flex;
+            gap: .5rem;
+            padding: .75rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap
+        }
+
+        .filter-btn {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            color: var(--text2);
+            font-size: .72rem;
+            padding: 4px 12px;
+            cursor: pointer;
+            transition: .2s;
+            font-family: 'Inter', sans-serif
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            border-color: var(--border2);
+            color: var(--cyan);
+            background: var(--glass2)
+        }
+
+        .filter-count {
+            background: rgba(0, 229, 255, .15);
+            border-radius: 10px;
+            padding: 1px 6px;
+            font-size: .65rem;
+            margin-left: 4px
+        }
+
+        /* ── Stats table ── */
+        .stats-section {
+            padding: 1rem 1.25rem
+        }
+
+        .mini-stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: .5rem 0;
+            border-bottom: 1px solid var(--border);
+            font-size: .8rem
+        }
+
+        .mini-stat-row:last-child {
+            border-bottom: none
+        }
+
+        .mini-stat-row .k {
+            color: var(--text2)
+        }
+
+        .mini-stat-row .v {
+            font-family: 'Orbitron', monospace;
+            color: var(--cyan);
+            font-size: .85rem
+        }
+
+        /* ── Loading ── */
+        .loading-row {
+            text-align: center;
+            padding: 2.5rem 1rem;
+            color: var(--text3);
+            font-size: .82rem
+        }
+
+        .spin {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border);
+            border-top-color: var(--cyan);
+            border-radius: 50%;
+            animation: spin .7s linear infinite;
+            display: inline-block;
+            vertical-align: middle;
+            margin-right: .5rem
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        /* ── Contract banner ── */
+        .contract-banner {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: var(--r2);
+            padding: 1rem 1.25rem;
+            margin-bottom: 1rem;
+            font-size: .75rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap
+        }
+
+        .contract-banner .k {
+            color: var(--text3);
+            font-size: .65rem;
+            text-transform: uppercase;
+            letter-spacing: .1em
+        }
+
+        .contract-banner .v {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--cyan2);
+            word-break: break-all
+        }
+
+        .etherscan-link {
+            font-size: .72rem;
+            color: var(--cyan);
+            text-decoration: none;
+            border: 1px solid var(--border2);
+            border-radius: 4px;
+            padding: 2px 8px;
+            transition: .2s
+        }
+
+        .etherscan-link:hover {
+            background: var(--glass2)
+        }
+
+        /* ── Toast ── */
+        .toast {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            background: var(--bg1);
+            border: 1px solid var(--border2);
+            border-radius: var(--r);
+            padding: .7rem 1.1rem;
+            font-size: .8rem;
+            z-index: 9999;
+            transform: translateY(60px);
+            opacity: 0;
+            transition: .3s;
+            box-shadow: var(--glow)
+        }
+
+        .toast.show {
+            transform: none;
+            opacity: 1
+        }
+
+        .toast.success {
+            border-color: var(--green);
+            color: var(--green)
+        }
+
+        .toast.error {
+            border-color: var(--red);
+            color: var(--red)
         }
     </style>
 </head>
 
 <body>
-    <h1>🔗 Blockchain Transparency Portal</h1>
 
-    <div class="card">
-        <h2 class="section-title">⚡ Smart Contract Details</h2>
-        <p><b>Contract Address:</b> <span id="contractAddress">Loading...</span></p>
-        <p><b>Network:</b> Localhost / Sepolia</p>
-        <p><b>Issuer Wallet:</b> <span id="issuerWallet">Loading...</span></p>
-    </div>
-
-    <div class="card">
-        <h2 class="section-title">📝 Verify Certificate On-Chain</h2>
-        <div class="verify-box">
-            <input type="text" id="verifyInput" placeholder="Enter certificate hash">
-            <button onclick="verifyOnChain()">Verify</button>
+    <nav>
+        <div class="logo">⬡ BLOCKVERIFY</div>
+        <div class="live-indicator">
+            <div class="live-dot" id="liveDot"></div>
+            <span id="liveStatus">Connecting…</span>
         </div>
-        <div id="verifyResult"></div>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/student.html">Verify</a>
+            <a href="/login.html">Admin</a>
+        </div>
+    </nav>
+
+    <div class="page-header">
+        <div class="page-eyebrow">⛓ Immutable On-Chain Record</div>
+        <h1 class="page-title">Blockchain Explorer</h1>
+        <p class="page-sub">Real-time certificate issuance and revocation events from the blockchain.</p>
     </div>
 
-    <div class="card">
-        <h2 class="section-title">📜 Latest On-Chain Certificates</h2>
-        <table>
-            <thead>
-                <tr>
-                    <th>Hash</th>
-                    <th>Filename</th>
-                    <th>Tx Hash</th>
-                </tr>
-            </thead>
-            <tbody id="blockchainTable">
-                <tr>
-                    <td colspan="3" style="text-align:center; color:#6b7280;">Loading...</td>
-                </tr>
-            </tbody>
-        </table>
+    <!-- Stats -->
+    <div class="stats-row">
+        <div class="stat-box">
+            <div class="stat-box-label">Total Issued</div>
+            <div class="stat-box-value" id="sTotal">—</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-box-label">Verified</div>
+            <div class="stat-box-value g" id="sVerified">—</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-box-label">Revoked</div>
+            <div class="stat-box-value r" id="sRevoked">—</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-box-label">Live Events</div>
+            <div class="stat-box-value p" id="sEvents">0</div>
+        </div>
     </div>
 
+    <!-- Container -->
+    <div class="container">
+
+        <!-- Event Feed -->
+        <div>
+
+            <!-- Contract info -->
+            <div class="contract-banner" id="contractBanner" style="display:none">
+                <div>
+                    <div class="k">Contract</div>
+                    <div class="v" id="contractAddr">—</div>
+                </div>
+                <div>
+                    <div class="k">Network</div>
+                    <div class="v" id="networkName">—</div>
+                </div>
+                <a href="#" id="etherscanLink" target="_blank" class="etherscan-link" style="display:none">View on
+                    Etherscan ↗</a>
+            </div>
+
+            <div class="panel">
+                <div class="panel-head">
+                    <span class="panel-title">⬡ LIVE EVENT STREAM</span>
+                    <span style="font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--text3)"
+                        id="eventCount">0 events</span>
+                </div>
+                <div class="filter-bar">
+                    <button class="filter-btn active" onclick="setFilter('all',this)">All <span class="filter-count"
+                            id="fc-all">0</span></button>
+                    <button class="filter-btn" onclick="setFilter('issued',this)">Issued <span class="filter-count"
+                            id="fc-issued">0</span></button>
+                    <button class="filter-btn" onclick="setFilter('revoked',this)">Revoked <span class="filter-count"
+                            id="fc-revoked">0</span></button>
+                </div>
+                <div id="eventsList" class="events-list">
+                    <div class="loading-row"><span class="spin"></span>Connecting to blockchain…</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div>
+
+            <!-- Quick verify -->
+            <div class="panel" style="margin-bottom:1rem">
+                <div class="panel-head"><span class="panel-title">◎ QUICK VERIFY</span></div>
+                <div class="verify-box">
+                    <label class="verify-label">SHA-256 Hash</label>
+                    <input class="verify-input" id="quickHashInput" placeholder="64-char hex hash…"
+                        oninput="document.getElementById('quickVerifyBtn').disabled=this.value.trim().length!==64"
+                        onkeydown="if(event.key==='Enter')quickVerify()">
+                    <button class="btn-verify" id="quickVerifyBtn" onclick="quickVerify()" disabled>Verify
+                        Certificate</button>
+                    <div id="quickResult"></div>
+                </div>
+            </div>
+
+            <!-- Live stats -->
+            <div class="panel">
+                <div class="panel-head"><span class="panel-title">◈ CHAIN STATS</span></div>
+                <div class="stats-section">
+                    <div class="mini-stat-row"><span class="k">Total Certificates</span><span class="v"
+                            id="ss-total">—</span></div>
+                    <div class="mini-stat-row"><span class="k">Verified Count</span><span class="v"
+                            id="ss-verified">—</span></div>
+                    <div class="mini-stat-row"><span class="k">Revoked Count</span><span class="v"
+                            id="ss-revoked">—</span></div>
+                    <div class="mini-stat-row"><span class="k">Institutions</span><span class="v"
+                            id="ss-institutions">—</span></div>
+                    <div class="mini-stat-row"><span class="k">Live Feed</span>
+                        <span class="v" style="font-size:.72rem" id="ss-live">Offline</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
     <script>
-        const API_BASE = "/api";
-        const token = localStorage.getItem("token");
+        // ── State ──────────────────────────────────────────────────────────────────
+        let allEvents = [];
+        let currentFilter = 'all';
+        let eventCounter = 0;
 
-        async function loadBlockchainData() {
-            // Load Certificates
-            const tbody = document.getElementById("blockchainTable");
-            try {
-                const res = await fetch(`${API_BASE}/certificate/list`, {
-                    headers: { "Authorization": "Bearer " + token }
-                });
-                const data = await res.json();
+        // ── Socket ────────────────────────────────────────────────────────────────
+        const socket = io({ transports: ['websocket', 'polling'] });
 
-                if (!data.success || data.certificates.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#6b7280;">No certificates found.</td></tr>`;
-                    return;
-                }
+        socket.on('connect', () => {
+            setLive(true);
+            document.getElementById('ss-live').textContent = 'Connected ✓';
+            document.getElementById('ss-live').style.color = 'var(--green)';
+        });
 
-                tbody.innerHTML = data.certificates.slice(0, 10).map(cert => `
-          <tr>
-            <td style="font-family:monospace;">${cert.hash}</td>
-            <td>${cert.filename}</td>
-            <td><a href="https://sepolia.etherscan.io/tx/${cert.txHash}" target="_blank">🔗 View Tx</a></td>
-          </tr>
-        `).join("");
+        socket.on('disconnect', () => {
+            setLive(false);
+            document.getElementById('ss-live').textContent = 'Disconnected';
+            document.getElementById('ss-live').style.color = 'var(--red)';
+        });
 
-                // Contract + Issuer (dummy static for now, can fetch from backend if exposed)
-                document.getElementById("contractAddress").innerText = "0x5FbDB2315678afecb367f032d93F642f64180aa3";
-                document.getElementById("issuerWallet").innerText = "0x1234...ABCD";
+        socket.on('blockchain:history', events => {
+            allEvents = [...(events || [])].reverse();
+            renderEvents(false);
+            updateFilterCounts();
+        });
 
-            } catch (err) {
-                console.error(err);
-                tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:red;">Failed to load data.</td></tr>`;
-            }
+        socket.on('blockchain:event', e => {
+            allEvents.unshift(e);
+            eventCounter++;
+            document.getElementById('sEvents').textContent = eventCounter;
+            renderEvents(true);
+            updateFilterCounts();
+            loadStats();
+        });
+
+        function setLive(on) {
+            document.getElementById('liveDot').className = 'live-dot' + (on ? ' on' : '');
+            document.getElementById('liveStatus').textContent = on ? 'Live' : 'Reconnecting…';
         }
 
-        async function verifyOnChain() {
-            const hash = document.getElementById("verifyInput").value.trim();
-            const resultDiv = document.getElementById("verifyResult");
+        // ── Render ────────────────────────────────────────────────────────────────
+        function renderEvents(hasNew) {
+            const list = document.getElementById('eventsList');
+            const filtered = currentFilter === 'all'
+                ? allEvents
+                : allEvents.filter(e => (currentFilter === 'issued' ? 'CertificateIssued' : 'CertificateRevoked') === e.event);
 
-            if (!hash) {
-                alert("Enter a certificate hash");
+            document.getElementById('eventCount').textContent = filtered.length + ' events';
+
+            if (!filtered.length) {
+                list.innerHTML = `<div class="loading-row">No ${currentFilter !== 'all' ? currentFilter : ''} events yet</div>`;
                 return;
             }
 
-            resultDiv.innerHTML = `<span style="color:#2563eb;">Verifying on blockchain...</span>`;
+            list.innerHTML = filtered.map((e, i) => {
+                const isRevoke = e.event === 'CertificateRevoked';
+                const isNew = hasNew && i === 0;
+                const sepolia = e.txHash && e.txHash.length === 66;
+                return `<div class="event-item${isNew ? ' new-event' : ''}">
+      <div class="event-indicator">
+        <div class="event-dot ${isRevoke ? 'revoked' : 'issued'}"></div>
+        ${i < filtered.length - 1 ? '<div class="event-line"></div>' : ''}
+      </div>
+      <div class="event-body">
+        <div class="event-type ${isRevoke ? 'revoked' : 'issued'}">${e.event || 'EVENT'}</div>
+        <div class="event-student">${esc(e.student || e.issuedBy || '—')}</div>
+        ${e.reason ? `<div class="event-reason">⚠ ${esc(e.reason)}</div>` : ''}
+        <div class="event-hash" onclick="copyText('${e.hash || ''}')" title="Click to copy">${e.hash?.slice(0, 32) || '—'}…</div>
+        <div class="event-meta">
+          <span class="event-time">${fmtDate(e.timestamp)}</span>
+          ${e.txHash ? `<span class="event-tx">${sepolia
+                        ? `<a href="https://sepolia.etherscan.io/tx/${e.txHash}" target="_blank" rel="noopener">${e.txHash.slice(0, 12)}…↗</a>`
+                        : `<span style="font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--text3)">${e.txHash.slice(0, 12)}… (local)</span>`
+                        }</span>` : ''}
+        </div>
+      </div>
+    </div>`;
+            }).join('');
+        }
 
+        // ── Filter ────────────────────────────────────────────────────────────────
+        function setFilter(f, el) {
+            currentFilter = f;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+            renderEvents(false);
+        }
+
+        function updateFilterCounts() {
+            document.getElementById('fc-all').textContent = allEvents.length;
+            document.getElementById('fc-issued').textContent = allEvents.filter(e => e.event === 'CertificateIssued').length;
+            document.getElementById('fc-revoked').textContent = allEvents.filter(e => e.event === 'CertificateRevoked').length;
+        }
+
+        // ── Stats ─────────────────────────────────────────────────────────────────
+       async function loadStats() {
             try {
-                const res = await fetch(`${API_BASE}/certificate/verify/${hash}`, {
-                    headers: { "Authorization": "Bearer " + token }
-                });
-                const data = await res.json();
 
-                if (data.valid) {
-                    resultDiv.innerHTML = `<span style="color:green;">✅ Certificate found on blockchain. Student: ${data.certificate.studentName}, Course: ${data.certificate.courseName}</span>`;
-                } else {
-                    resultDiv.innerHTML = `<span style="color:red;">❌ Certificate not found on blockchain.</span>`;
+                const r = await fetch('/api/public/stats');
+                const d = await r.json();
+
+                document.getElementById('sTotal').textContent =
+                    d.totalCertificates ?? '—';
+
+                document.getElementById('sVerified').textContent =
+                    d.verifiedCertificates ?? '—';
+
+                document.getElementById('sRevoked').textContent =
+                    d.revokedCertificates ?? 0;
+
+                document.getElementById('ss-total').textContent =
+                    d.totalCertificates ?? '—';
+
+                document.getElementById('ss-verified').textContent =
+                    d.verifiedCertificates ?? '—';
+
+                document.getElementById('ss-revoked').textContent =
+                    d.revokedCertificates ?? 0;
+
+                document.getElementById('ss-institutions').textContent =
+                    d.totalInstitutions ?? '—';
+
+                if (d.contractAddress) {
+                    document.getElementById('contractBanner').style.display = '';
+                    document.getElementById('contractAddr').textContent = d.contractAddress;
+
+                    const net = d.network || 'local';
+                    document.getElementById('networkName').textContent =
+                        net.charAt(0).toUpperCase() + net.slice(1);
+
+                    if (net === 'sepolia') {
+                        const el = document.getElementById('etherscanLink');
+                        el.href = `https://sepolia.etherscan.io/address/${d.contractAddress}`;
+                        el.style.display = '';
+                    }
                 }
+
             } catch (err) {
-                resultDiv.innerHTML = `<span style="color:red;">Error verifying certificate.</span>`;
+                console.error(err);
             }
         }
 
-        window.onload = loadBlockchainData;
+        // ── Quick Verify ──────────────────────────────────────────────────────────
+        async function quickVerify() {
+            const hash = document.getElementById('quickHashInput').value.trim();
+            if (hash.length !== 64) return;
+            document.getElementById('quickVerifyBtn').disabled = true;
+            document.getElementById('quickVerifyBtn').innerHTML = '<span class="spin" style="width:14px;height:14px;border-width:2px;margin-right:.4rem"></span>Verifying…';
+            try {
+                const r = await fetch(`/api/certificate/verify/${hash}`);
+                const d = await r.json();
+                document.getElementById('quickResult').innerHTML = buildMiniResult(d);
+            } catch (e) { toast('Network error', 'error'); }
+            finally {
+                document.getElementById('quickVerifyBtn').disabled = false;
+                document.getElementById('quickVerifyBtn').textContent = 'Verify Certificate';
+            }
+        }
+
+        function buildMiniResult(d) {
+            if (d.revoked) return `<div class="mini-result mini-revoked">
+    <div class="mini-title">⚠ REVOKED</div>
+    ${d.revokedReason ? `<div class="mini-row"><span class="k">Reason</span><span class="v">${esc(d.revokedReason)}</span></div>` : ''}
+    <div class="mini-row"><span class="k">Action</span><span class="v" style="color:var(--orange)">Not Valid</span></div>
+  </div>`;
+            if (!d.valid) return `<div class="mini-result mini-invalid">
+    <div class="mini-title">✕ NOT FOUND</div>
+    <div style="font-size:.75rem;color:var(--text2)">${esc(d.message || 'Hash not on blockchain.')}</div>
+  </div>`;
+            const c = d.certificate || {};
+            return `<div class="mini-result mini-valid">
+    <div class="mini-title">✓ VERIFIED</div>
+    <div class="mini-row"><span class="k">Student</span><span class="v">${esc(c.studentName || '—')}</span></div>
+    <div class="mini-row"><span class="k">Course</span><span class="v">${esc(c.courseName || '—')}</span></div>
+    <div class="mini-row"><span class="k">Issued</span><span class="v">${fmtDate(c.issuedAt || c.createdAt)}</span></div>
+    ${d.ipfsCID ? `<div class="mini-row"><span class="k">IPFS</span>
+      <span class="v"><a href="https://gateway.pinata.cloud/ipfs/${d.ipfsCID}" target="_blank"
+        style="color:var(--purple)">View ↗</a></span></div>` : ''}
+  </div>`;
+        }
+
+        // ── REST fallback (if socket doesn't deliver history) ─────────────────────
+        async function loadFallback() {
+            if (allEvents.length > 0) return;
+            try {
+                const r = await fetch('/api/events/recent?limit=20');
+                const d = await r.json();
+                if (Array.isArray(d) && d.length) {
+                    allEvents = d;
+                    renderEvents(false);
+                    updateFilterCounts();
+                }
+            } catch { }
+        }
+        setTimeout(loadFallback, 3000);
+
+        // ── Utils ─────────────────────────────────────────────────────────────────
+        function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+        function fmtDate(d) { if (!d) return '—'; return new Date(d).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+        function copyText(text) { if (!text) return; navigator.clipboard.writeText(text); toast('Copied!', 'success'); }
+
+        let toastTimer;
+        function toast(msg, type = 'success') {
+            const el = document.getElementById('toast');
+            el.textContent = msg; el.className = `toast ${type} show`;
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+        }
+
+        // ── Init ──────────────────────────────────────────────────────────────────
+        loadStats();
     </script>
 </body>
 

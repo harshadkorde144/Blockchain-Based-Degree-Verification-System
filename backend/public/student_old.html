@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BlockVerify — Certificate Verification</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --surface: #12121a;
+            --border: #1e1e2e;
+            --accent: #00ff88;
+            --accent2: #7c3aed;
+            --danger: #ff3b3b;
+            --warn: #ffb800;
+            --text: #e8e8f0;
+            --muted: #6b6b8a;
+            --mono: 'Space Mono', monospace;
+            --sans: 'Syne', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--sans);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 16px 80px;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 60% 40% at 20% 10%, rgba(0, 255, 136, 0.06) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 50% at 80% 80%, rgba(124, 58, 237, 0.06) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .logo {
+            font-family: var(--mono);
+            font-size: 13px;
+            letter-spacing: 4px;
+            color: var(--accent);
+            text-transform: uppercase;
+            margin-bottom: 48px;
+            opacity: 0.8;
+        }
+
+        h1 {
+            font-size: clamp(28px, 5vw, 48px);
+            font-weight: 800;
+            letter-spacing: -1px;
+            text-align: center;
+            margin-bottom: 12px;
+            line-height: 1.1;
+        }
+
+        h1 span {
+            color: var(--accent);
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 14px;
+            letter-spacing: 1px;
+            text-align: center;
+            margin-bottom: 48px;
+            font-family: var(--mono);
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px;
+            width: 100%;
+            max-width: 520px;
+            margin-bottom: 24px;
+        }
+
+        .card-title {
+            font-size: 11px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--muted);
+            font-family: var(--mono);
+            margin-bottom: 20px;
+        }
+
+        /* Drop Zone */
+        .drop-zone {
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .drop-zone:hover,
+        .drop-zone.drag-over {
+            border-color: var(--accent);
+            background: rgba(0, 255, 136, 0.03);
+        }
+
+        .drop-zone input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+        }
+
+        .drop-icon {
+            font-size: 36px;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .drop-text {
+            font-size: 14px;
+            color: var(--muted);
+            font-family: var(--mono);
+        }
+
+        .drop-text strong {
+            color: var(--accent);
+        }
+
+        /* OR divider */
+        .or-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 20px 0;
+            color: var(--muted);
+            font-size: 12px;
+            font-family: var(--mono);
+            letter-spacing: 2px;
+        }
+
+        .or-divider::before,
+        .or-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        /* Hash input */
+        .hash-input {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 16px;
+            color: var(--text);
+            font-family: var(--mono);
+            font-size: 12px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .hash-input:focus {
+            border-color: var(--accent);
+        }
+
+        .hash-input::placeholder {
+            color: var(--muted);
+        }
+
+        /* Verify Button */
+        .btn-verify {
+            width: 100%;
+            margin-top: 16px;
+            padding: 14px;
+            background: var(--accent);
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            font-family: var(--mono);
+            font-size: 13px;
+            letter-spacing: 2px;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-verify:hover:not(:disabled) {
+            background: #00e87a;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 24px rgba(0, 255, 136, 0.25);
+        }
+
+        .btn-verify:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Status badge */
+        .status-banner {
+            display: none;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            width: 100%;
+            max-width: 520px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .status-banner.valid {
+            display: block;
+            background: rgba(0, 255, 136, 0.06);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+
+        .status-banner.invalid {
+            display: block;
+            background: rgba(255, 59, 59, 0.06);
+            border: 1px solid rgba(255, 59, 59, 0.3);
+        }
+
+        .status-banner.tampered {
+            display: block;
+            background: rgba(255, 59, 59, 0.1);
+            border: 2px solid var(--danger);
+            animation: pulse-danger 2s infinite;
+        }
+
+        @keyframes pulse-danger {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(255, 59, 59, 0.3);
+            }
+
+            50% {
+                box-shadow: 0 0 0 8px rgba(255, 59, 59, 0);
+            }
+        }
+
+        .status-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .status-title {
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .valid .status-title {
+            color: var(--accent);
+        }
+
+        .invalid .status-title,
+        .tampered .status-title {
+            color: var(--danger);
+        }
+
+        .status-msg {
+            font-size: 13px;
+            color: var(--muted);
+            font-family: var(--mono);
+        }
+
+        /* Security badges */
+        .security-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 100px;
+            font-size: 11px;
+            font-family: var(--mono);
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+
+        .badge.pass {
+            background: rgba(0, 255, 136, 0.1);
+            color: var(--accent);
+            border: 1px solid rgba(0, 255, 136, 0.25);
+        }
+
+        .badge.fail {
+            background: rgba(255, 59, 59, 0.1);
+            color: var(--danger);
+            border: 1px solid rgba(255, 59, 59, 0.25);
+        }
+
+        .badge.warn {
+            background: rgba(255, 184, 0, 0.1);
+            color: var(--warn);
+            border: 1px solid rgba(255, 184, 0, 0.25);
+        }
+
+        /* Certificate details */
+        .cert-details {
+            margin-top: 20px;
+            display: grid;
+            gap: 10px;
+        }
+
+        .cert-row {
+            display: grid;
+            grid-template-columns: 120px 1fr;
+            gap: 8px;
+            font-size: 13px;
+        }
+
+        .cert-label {
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: 11px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding-top: 2px;
+        }
+
+        .cert-value {
+            color: var(--text);
+            word-break: break-all;
+            font-family: var(--mono);
+            font-size: 12px;
+        }
+
+        .cert-value.highlight {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        /* Hash display */
+        .hash-display {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--muted);
+            word-break: break-all;
+            margin-top: 12px;
+        }
+
+        /* Loader */
+        .loader {
+            display: none;
+            text-align: center;
+            padding: 16px;
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--accent);
+            letter-spacing: 2px;
+        }
+
+        .loader.active {
+            display: block;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(0, 255, 136, 0.2);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* QR badge on valid cert */
+        .qr-verified-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(124, 58, 237, 0.12);
+            border: 1px solid rgba(124, 58, 237, 0.35);
+            color: #a78bfa;
+            padding: 5px 12px;
+            border-radius: 100px;
+            font-size: 11px;
+            font-family: var(--mono);
+            letter-spacing: 1px;
+            margin-top: 12px;
+        }
+
+        /* File name display */
+        .file-selected {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+            padding: 10px 14px;
+            background: rgba(0, 255, 136, 0.05);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            border-radius: 8px;
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--accent);
+        }
+
+        .file-selected.show {
+            display: flex;
+        }
+
+        .tx-link {
+            color: var(--accent2);
+            text-decoration: none;
+            font-family: var(--mono);
+            font-size: 11px;
+        }
+
+        .tx-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="logo">⬡ BlockVerify</div>
+
+    <h1>Verify<br><span>Certificate</span></h1>
+    <p class="subtitle">// BLOCKCHAIN-ANCHORED · SIGNATURE-PROTECTED</p>
+
+    <!-- Status Banner (shown after verification) -->
+    <div class="status-banner" id="statusBanner">
+        <div class="status-icon" id="statusIcon"></div>
+        <div class="status-title" id="statusTitle"></div>
+        <div class="status-msg" id="statusMsg"></div>
+        <div class="security-badges" id="securityBadges"></div>
+        <div class="cert-details" id="certDetails" style="display:none"></div>
+    </div>
+
+    <!-- Verification Card -->
+    <div class="card">
+        <div class="card-title">// Upload Certificate File</div>
+
+        <div class="drop-zone" id="dropZone">
+            <input type="file" id="fileInput" accept=".pdf,.jpg,.jpeg,.png" />
+            <span class="drop-icon">📄</span>
+            <div class="drop-text">
+                Drop your certificate here<br>
+                or <strong>click to browse</strong>
+            </div>
+        </div>
+
+        <div class="file-selected" id="fileSelected">
+            <span>📎</span>
+            <span id="fileName"></span>
+        </div>
+
+        <div class="or-divider">OR</div>
+
+        <input class="hash-input" type="text" id="hashInput" placeholder="Paste certificate hash (SHA-256)..." />
+
+        <div class="loader" id="loader">
+            <span class="spinner"></span>VERIFYING ON BLOCKCHAIN...
+        </div>
+
+        <button class="btn-verify" id="verifyBtn" onclick="runVerification()">
+            Verify Certificate
+        </button>
+    </div>
+
+    <script>
+        // ── URL param: auto-verify QR scan ────────────────────────
+        const urlParams = new URLSearchParams(window.location.search);
+        const qrToken = urlParams.get('qr');
+
+        if (qrToken) {
+            // Came from scanning a QR code — auto-trigger QR verification
+            window.addEventListener('DOMContentLoaded', () => {
+                showLoader(true);
+                verifyByQRToken(qrToken);
+            });
+        }
+
+        // ── File handling ─────────────────────────────────────────
+        const fileInput = document.getElementById('fileInput');
+        const dropZone = document.getElementById('dropZone');
+        const fileSelected = document.getElementById('fileSelected');
+        const fileName = document.getElementById('fileName');
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) {
+                fileName.textContent = e.target.files[0].name;
+                fileSelected.classList.add('show');
+            }
+        });
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('drag-over');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('drag-over');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+            const files = e.dataTransfer.files;
+            if (files[0]) {
+                const dt = new DataTransfer();
+                dt.items.add(files[0]);
+                fileInput.files = dt.files;
+                fileName.textContent = files[0].name;
+                fileSelected.classList.add('show');
+            }
+        });
+
+        // ── SHA-256 hash utility ──────────────────────────────────
+        async function computeSHA256(buffer) {
+            const hashBuffer = await crypto.subtle.digest('SHA-256', buffer);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        // ── Main verification dispatcher ──────────────────────────
+        async function runVerification() {
+            const hashVal = document.getElementById('hashInput').value.trim();
+            const file = fileInput.files[0];
+
+            if (!file && !hashVal) {
+                alert('Please upload a file or enter a hash.');
+                return;
+            }
+
+            showLoader(true);
+            resetStatus();
+
+            try {
+                let hash = hashVal;
+
+                if (file) {
+                    const buffer = await file.arrayBuffer();
+                    hash = await computeSHA256(buffer);
+                }
+
+                // Use standard hash-based verify (non-QR path)
+                await verifyByHash(hash);
+            } catch (err) {
+                showLoader(false);
+                showStatus('invalid', '✗', 'Verification Error', err.message, [], null);
+            }
+        }
+
+        // ── Verify by hash (existing endpoint) ───────────────────
+        async function verifyByHash(hash) {
+            const res = await fetch(`/api/certificate/verify/${hash}`);
+            const data = await res.json();
+            showLoader(false);
+
+            if (data.valid) {
+                const badges = [
+                    { label: '⛓ ON-CHAIN', cls: 'pass' },
+                    { label: '✓ DB MATCH', cls: 'pass' },
+                    { label: '◉ HASH VERIFIED', cls: 'pass' },
+                ];
+                showStatus('valid', '✓', 'CERTIFICATE VALID', 'This certificate is authentic and recorded on the blockchain.', badges, data.certificate);
+            } else {
+                showStatus('invalid', '✗', 'NOT VERIFIED', data.error || 'This certificate could not be verified.', [], null);
+            }
+        }
+
+        // ── Verify by QR token (anti-clone path) ─────────────────
+        async function verifyByQRToken(token) {
+            try {
+                const res = await fetch('/api/certificate/verify-qr', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ qrToken: token }),
+                });
+                const data = await res.json();
+                showLoader(false);
+
+                if (data.tampered) {
+                    // QR cloning or tampering detected
+                    const badges = [
+                        { label: '⚠ SIGNATURE INVALID', cls: 'fail' },
+                        { label: '✗ POSSIBLE FORGERY', cls: 'fail' },
+                    ];
+                    showStatus(
+                        'tampered', '⚠', 'TAMPERED QR DETECTED',
+                        data.error || 'This QR code has been modified or cloned.',
+                        badges, null
+                    );
+                    return;
+                }
+
+                if (data.valid) {
+                    const badges = [
+                        { label: '🔐 QR SIGNATURE VALID', cls: 'pass' },
+                        { label: '⛓ ON-CHAIN', cls: 'pass' },
+                        { label: '◉ PAYLOAD VERIFIED', cls: 'pass' },
+                    ];
+                    showStatus('valid', '✓', 'CERTIFICATE VALID', 'QR signature verified. Certificate is authentic.', badges, data.certificate);
+                } else {
+                    const badges = [
+                        { label: data.qrSignatureValid ? '🔐 QR SIGNED' : '✗ BAD SIGNATURE', cls: data.qrSignatureValid ? 'pass' : 'fail' },
+                        { label: '✗ NOT ON CHAIN', cls: 'fail' },
+                    ];
+                    showStatus('invalid', '✗', 'NOT VERIFIED', data.error || 'Certificate not found.', badges, null);
+                }
+            } catch (err) {
+                showLoader(false);
+                showStatus('invalid', '✗', 'Error', err.message, [], null);
+            }
+        }
+
+        // ── UI helpers ────────────────────────────────────────────
+        function showLoader(active) {
+            document.getElementById('loader').classList.toggle('active', active);
+            document.getElementById('verifyBtn').disabled = active;
+        }
+
+        function resetStatus() {
+            const banner = document.getElementById('statusBanner');
+            banner.className = 'status-banner';
+            document.getElementById('certDetails').style.display = 'none';
+        }
+
+        function showStatus(type, icon, title, msg, badges, cert) {
+            const banner = document.getElementById('statusBanner');
+            banner.className = `status-banner ${type}`;
+            document.getElementById('statusIcon').textContent = icon;
+            document.getElementById('statusTitle').textContent = title;
+            document.getElementById('statusMsg').textContent = msg;
+
+            // Render security badges
+            const badgesEl = document.getElementById('securityBadges');
+            badgesEl.innerHTML = badges.map(b =>
+                `<span class="badge ${b.cls}">${b.label}</span>`
+            ).join('');
+
+            // Render cert details if present
+            const detailsEl = document.getElementById('certDetails');
+            if (cert) {
+                detailsEl.style.display = 'grid';
+                detailsEl.innerHTML = `
+          <div class="cert-row">
+            <div class="cert-label">Student</div>
+            <div class="cert-value highlight">${esc(cert.studentName)}</div>
+          </div>
+          <div class="cert-row">
+            <div class="cert-label">Course</div>
+            <div class="cert-value highlight">${esc(cert.courseName)}</div>
+          </div>
+          <div class="cert-row">
+            <div class="cert-label">Issued By</div>
+            <div class="cert-value">${esc(cert.issuedBy || cert.issuedByName || '—')}</div>
+          </div>
+          <div class="cert-row">
+            <div class="cert-label">Issued At</div>
+            <div class="cert-value">${cert.issuedAt ? new Date(cert.issuedAt).toLocaleString() : '—'}</div>
+          </div>
+          ${cert.txHash ? `
+          <div class="cert-row">
+            <div class="cert-label">Tx Hash</div>
+            <div class="cert-value">
+              <a class="tx-link" href="https://sepolia.etherscan.io/tx/${esc(cert.txHash)}" target="_blank">
+                ${esc(cert.txHash.slice(0, 20))}…
+              </a>
+            </div>
+          </div>` : ''}
+          <div class="hash-display">SHA-256: ${esc(cert.hash || '')}</div>
+          ${qrToken ? '<div class="qr-verified-badge">🔐 QR SIGNATURE VERIFIED BY BLOCKVERIFY</div>' : ''}
+        `;
+            } else {
+                detailsEl.style.display = 'none';
+            }
+
+            banner.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function esc(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+    </script>
+</body>
+
+</html>

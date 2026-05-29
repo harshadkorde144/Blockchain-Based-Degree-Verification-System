@@ -1,0 +1,8 @@
+{
+  "network": "sepolia",
+  "contractAddress": "0x486D49Df695591111EdBe1885Ff02218AeFb36Ce",
+  "deployerAddress": "0xFc4BE2FEA9b7Ab201F467Dd6B8F51228CdD1e178",
+  "txHash": "0x1f725cec7240967a49213bea40be81a50cc542e505a2d6c35b24fcf8c86ce376",
+  "deployedAt": "2026-05-29T17:12:01.546Z",
+  "etherscanUrl": "https://sepolia.etherscan.io/address/0x486D49Df695591111EdBe1885Ff02218AeFb36Ce"
+}

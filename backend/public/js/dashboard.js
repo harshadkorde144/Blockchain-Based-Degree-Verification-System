@@ -1,6 +1,6 @@
 const certTableBody = document.getElementById("certTableBody");
 const token = localStorage.getItem("token");
-const API_BASE = "http://localhost:5000/api";
+const API_BASE = "";
 
 async function loadDashboard() {
     const token = localStorage.getItem("token");

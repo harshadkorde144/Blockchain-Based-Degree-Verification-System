@@ -1,286 +1,541 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Verify Certificate | BlockVerify</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BlockVerify — Verify Certificate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=JetBrains+Mono:wght@300;400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg0:#020408;--bg1:#080d14;--bg2:#0d1520;--bg3:#111c2a;
+  --cyan:#00e5ff;--cyan2:#00b4cc;--green:#00ff88;--purple:#a855f7;
+  --red:#ff3355;--orange:#ff8c00;--yellow:#ffd600;
+  --text:#e2ecf5;--text2:#7a9bb5;--text3:#3d5a73;
+  --glass:rgba(0,229,255,0.04);--glass2:rgba(0,229,255,0.08);
+  --border:rgba(0,229,255,0.12);--border2:rgba(0,229,255,0.25);
+  --glow:0 0 20px rgba(0,229,255,0.15);--glow2:0 0 40px rgba(0,229,255,0.3);
+  --r:8px;--r2:12px;--r3:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--bg0);color:var(--text);min-height:100vh;
+  background-image:
+    radial-gradient(ellipse 100% 50% at 50% -5%,rgba(0,229,255,0.09) 0%,transparent 55%),
+    radial-gradient(ellipse 60% 40% at 100% 100%,rgba(168,85,247,0.06) 0%,transparent 50%),
+    radial-gradient(ellipse 40% 30% at 0% 80%,rgba(0,255,136,0.04) 0%,transparent 50%);
+  overflow-x:hidden;}
+::selection{background:rgba(0,229,255,0.3)}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
 
-        body {
-            font-family: 'Segoe UI', sans-serif;
-            background: linear-gradient(135deg, #6a11cb, #2575fc);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
+/* ── Nav ── */
+nav{display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:58px;
+  background:rgba(8,13,20,0.9);border-bottom:1px solid var(--border);
+  backdrop-filter:blur(20px);position:sticky;top:0;z-index:100;}
+.logo{font-family:'Orbitron',monospace;font-weight:900;font-size:1rem;
+  background:linear-gradient(135deg,var(--cyan),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:.1em;}
+.nav-links a{font-size:.8rem;color:var(--text2);text-decoration:none;padding:.4rem .75rem;
+  border-radius:var(--r);transition:.2s;}
+.nav-links a:hover{color:var(--cyan);background:var(--glass)}
 
-        .logo {
-            font-size: 28px;
-            font-weight: 700;
-            color: white;
-            margin-bottom: 30px;
-            text-align: center;
-        }
+/* ── Hero ── */
+.hero{text-align:center;padding:5rem 1.5rem 3rem;position:relative}
+.hero-eyebrow{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--cyan);
+  letter-spacing:.2em;text-transform:uppercase;margin-bottom:1rem;opacity:.8}
+.hero-title{font-family:'Orbitron',monospace;font-size:clamp(1.8rem,4vw,3rem);font-weight:900;
+  line-height:1.1;margin-bottom:1rem;
+  background:linear-gradient(135deg,#fff 30%,var(--cyan) 70%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero-sub{color:var(--text2);font-size:.95rem;max-width:520px;margin:0 auto 3rem;line-height:1.7}
 
-        .logo span {
-            color: #a5f3fc;
-        }
+/* ── Tabs ── */
+.tab-row{display:flex;gap:.5rem;background:var(--bg1);border:1px solid var(--border);
+  border-radius:var(--r2);padding:4px;margin-bottom:1.5rem;max-width:420px;margin-left:auto;margin-right:auto;}
+.tab{flex:1;text-align:center;padding:.5rem;border-radius:var(--r);cursor:pointer;
+  font-size:.82rem;font-weight:500;color:var(--text2);transition:.2s;border:none;background:transparent;}
+.tab.active{background:var(--glass2);color:var(--cyan);border:1px solid var(--border2)}
+.tab:hover:not(.active){color:var(--text)}
 
-        .container {
-            background: #fff;
-            padding: 40px 35px;
-            width: 100%;
-            max-width: 520px;
-            border-radius: 16px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
-            text-align: center;
-        }
+/* ── Verify box ── */
+.verify-wrap{max-width:680px;margin:0 auto;padding:0 1.5rem 4rem}
 
-        h2 {
-            margin-bottom: 8px;
-            font-weight: 700;
-            color: #1e3a5f;
-            font-size: 1.6rem;
-        }
+.verify-card{background:var(--glass);border:1px solid var(--border);border-radius:var(--r3);
+  padding:2rem;margin-bottom:1.5rem;transition:.3s;}
+.verify-card:focus-within{border-color:var(--border2);box-shadow:var(--glow)}
 
-        .subtitle {
-            color: #64748b;
-            font-size: 0.9rem;
-            margin-bottom: 30px;
-        }
+.input-row{display:flex;gap:.75rem;align-items:flex-end}
+.input-wrap{flex:1;display:flex;flex-direction:column;gap:.4rem}
+.input-wrap label{font-size:.72rem;color:var(--text2);letter-spacing:.05em}
+.field-input{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);
+  color:var(--text);padding:.75rem 1rem;font-size:.9rem;font-family:'Inter',sans-serif;
+  outline:none;transition:.2s;width:100%}
+.field-input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,229,255,0.07)}
+.field-input.mono{font-family:'JetBrains Mono',monospace;font-size:.78rem}
+textarea.field-input{resize:vertical;min-height:80px}
 
-        .upload-area {
-            border: 2px dashed #c7d2fe;
-            border-radius: 12px;
-            padding: 35px 20px;
-            margin-bottom: 20px;
-            cursor: pointer;
-            transition: all 0.3s;
-            background: #f8f9ff;
-        }
+/* ── File drop ── */
+.drop{border:2px dashed var(--border);border-radius:var(--r2);padding:1.5rem;text-align:center;
+  cursor:pointer;transition:.3s;background:var(--bg2);position:relative;margin-bottom:1rem}
+.drop:hover,.drop.over{border-color:var(--cyan);background:rgba(0,229,255,0.04)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.drop-icon{font-size:1.75rem;margin-bottom:.4rem}
+.drop-hint{font-size:.8rem;color:var(--text2)}
+.drop-name{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--cyan);margin-top:.35rem}
 
-        .upload-area:hover {
-            border-color: #2575fc;
-            background: #eef2ff;
-        }
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.75rem 1.75rem;
+  border-radius:var(--r);font-size:.85rem;font-weight:600;cursor:pointer;
+  border:none;transition:.25s;font-family:'Inter',sans-serif;}
+.btn-primary{background:linear-gradient(135deg,var(--cyan),var(--cyan2));color:#000}
+.btn-primary:hover:not(:disabled){box-shadow:0 0 24px rgba(0,229,255,0.45);transform:translateY(-1px)}
+.btn-primary:disabled{opacity:.35;cursor:not-allowed}
+.btn-ghost{background:var(--glass);border:1px solid var(--border);color:var(--text2);padding:.6rem 1.2rem}
+.btn-ghost:hover{border-color:var(--border2);color:var(--text)}
+.btn-icon{background:transparent;border:none;cursor:pointer;color:var(--text2);font-size:.9rem;
+  padding:.3rem;border-radius:4px;transition:.2s;display:inline-flex;align-items:center}
+.btn-icon:hover{color:var(--cyan)}
 
-        .upload-area i {
-            font-size: 42px;
-            color: #2575fc;
-            margin-bottom: 12px;
-            display: block;
-        }
+/* ── Result card ── */
+.result-card{border-radius:var(--r3);padding:2rem;margin-bottom:1rem;
+  border:1px solid;animation:resultIn .4s ease;position:relative;overflow:hidden;}
+.result-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+@keyframes resultIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.result-valid{background:rgba(0,255,136,0.05);border-color:rgba(0,255,136,0.3)}
+.result-valid::before{background:linear-gradient(90deg,transparent,var(--green),transparent)}
+.result-invalid{background:rgba(255,51,85,0.05);border-color:rgba(255,51,85,0.3)}
+.result-invalid::before{background:linear-gradient(90deg,transparent,var(--red),transparent)}
+.result-revoked{background:rgba(255,140,0,0.05);border-color:rgba(255,140,0,0.4)}
+.result-revoked::before{background:linear-gradient(90deg,transparent,var(--orange),transparent)}
 
-        .upload-area p {
-            color: #64748b;
-            font-size: 0.9rem;
-        }
+.result-icon{font-size:2.5rem;margin-bottom:.75rem}
+.result-title{font-family:'Orbitron',monospace;font-size:1.1rem;font-weight:700;margin-bottom:.5rem}
+.result-valid .result-title{color:var(--green)}
+.result-invalid .result-title{color:var(--red)}
+.result-revoked .result-title{color:var(--orange)}
 
-        .upload-area .file-name {
-            color: #2575fc;
-            font-weight: 600;
-            margin-top: 8px;
-            font-size: 0.85rem;
-        }
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-top:1.25rem}
+@media(max-width:500px){.info-grid{grid-template-columns:1fr}}
+.info-item{background:rgba(0,0,0,0.3);border-radius:var(--r);padding:.75rem}
+.info-label{font-size:.65rem;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.3rem}
+.info-value{font-size:.85rem;color:var(--text);word-break:break-all}
+.info-value.mono{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--cyan2)}
 
-        input[type="file"] {
-            display: none;
-        }
+/* ── IPFS section ── */
+.ipfs-section{background:rgba(168,85,247,0.05);border:1px solid rgba(168,85,247,0.2);
+  border-radius:var(--r2);padding:1.25rem;margin-top:1rem}
+.ipfs-title{font-family:'Orbitron',monospace;font-size:.7rem;color:var(--purple);
+  letter-spacing:.1em;margin-bottom:.75rem;display:flex;align-items:center;gap:.5rem}
+.cid-row{display:flex;align-items:center;gap:.5rem;background:rgba(0,0,0,0.3);
+  border-radius:var(--r);padding:.5rem .75rem;margin-bottom:.5rem}
+.cid-row span{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--purple);
+  flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gateway-links{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem}
+.gw-link{font-size:.72rem;color:var(--purple);text-decoration:none;
+  background:rgba(168,85,247,0.1);border:1px solid rgba(168,85,247,0.2);
+  border-radius:20px;padding:3px 10px;transition:.2s}
+.gw-link:hover{background:rgba(168,85,247,0.2)}
 
-        button {
-            background: linear-gradient(135deg, #6a11cb, #2575fc);
-            color: white;
-            border: none;
-            padding: 14px;
-            font-size: 1rem;
-            border-radius: 10px;
-            cursor: pointer;
-            width: 100%;
-            font-weight: 600;
-            transition: opacity 0.3s;
-        }
+/* ── Revoke banner ── */
+.revoke-banner{background:rgba(255,140,0,0.08);border:2px solid rgba(255,140,0,0.4);
+  border-radius:var(--r2);padding:1.5rem;margin-top:1rem;text-align:center}
+.revoke-banner-title{font-family:'Orbitron',monospace;font-size:.9rem;color:var(--orange);
+  font-weight:700;margin-bottom:.5rem}
+.revoke-banner-reason{font-size:.82rem;color:var(--text2);margin-top:.4rem}
+.revoke-banner-tx{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--text3);margin-top:.4rem}
 
-        button:hover {
-            opacity: 0.9;
-        }
+/* ── Fraud section ── */
+.fraud-card{background:var(--glass);border:1px solid var(--border);border-radius:var(--r3);padding:1.75rem;margin-bottom:1.5rem}
+.fraud-title{font-family:'Orbitron',monospace;font-size:.78rem;color:var(--text2);
+  letter-spacing:.1em;margin-bottom:1.25rem;display:flex;align-items:center;gap:.5rem}
+.fraud-result{border-radius:var(--r2);padding:1.25rem;margin-top:1rem;animation:resultIn .4s ease}
+.fraud-safe{background:rgba(0,255,136,0.05);border:1px solid rgba(0,255,136,0.25)}
+.fraud-warn{background:rgba(255,51,85,0.05);border:1px solid rgba(255,51,85,0.25)}
+.fraud-score-bar{height:8px;background:var(--bg3);border-radius:4px;overflow:hidden;margin:.75rem 0}
+.fraud-score-fill{height:100%;border-radius:4px;transition:width .8s ease}
+.fraud-score-low{background:linear-gradient(90deg,var(--green),#66ff99)}
+.fraud-score-high{background:linear-gradient(90deg,var(--orange),var(--red))}
+.fraud-checks{display:grid;gap:.4rem;margin-top:.75rem}
+.fraud-check-item{display:flex;align-items:center;gap:.6rem;font-size:.8rem;
+  padding:.5rem .75rem;background:rgba(0,0,0,0.2);border-radius:6px}
+.fraud-check-item .ok{color:var(--green)}.fraud-check-item .fail{color:var(--red)}
 
-        button:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
+/* ── Progress loader ── */
+.ocr-progress{text-align:center;padding:1.5rem}
+.ocr-spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--cyan);
+  border-radius:50%;animation:spin .8s linear infinite;margin:0 auto .75rem}
+.ocr-status{font-size:.82rem;color:var(--text2);font-family:'JetBrains Mono',monospace}
+@keyframes spin{to{transform:rotate(360deg)}}
 
-        #result {
-            margin-top: 20px;
-            padding: 20px;
-            border-radius: 12px;
-            font-size: 0.95rem;
-            text-align: left;
-            display: none;
-        }
+/* ── Tx timeline ── */
+.timeline{display:flex;flex-direction:column;gap:.5rem;margin-top:.75rem}
+.tl-item{display:flex;align-items:flex-start;gap:.75rem;font-size:.78rem}
+.tl-dot{width:8px;height:8px;border-radius:50%;background:var(--cyan);margin-top:4px;flex-shrink:0;
+  box-shadow:0 0 8px var(--cyan)}
+.tl-label{color:var(--text2)}.tl-value{color:var(--text);margin-left:.25rem;word-break:break-all;
+  font-family:'JetBrains Mono',monospace;font-size:.72rem}
 
-        #result.success {
-            background: #ecfdf5;
-            border: 1px solid #10b981;
-        }
+/* ── Spinner inline ── */
+.spin-inline{width:16px;height:16px;border:2px solid rgba(0,0,0,0.2);
+  border-top-color:currentColor;border-radius:50%;animation:spin .7s linear infinite;display:inline-block}
 
-        #result.error {
-            background: #fef2f2;
-            border: 1px solid #f87171;
-        }
-
-        .result-title {
-            font-size: 1.1rem;
-            font-weight: 700;
-            margin-bottom: 12px;
-        }
-
-        .result-title.valid {
-            color: #047857;
-        }
-
-        .result-title.invalid {
-            color: #b91c1c;
-        }
-
-        .result-row {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 8px;
-            font-size: 0.9rem;
-        }
-
-        .result-label {
-            color: #64748b;
-            min-width: 100px;
-        }
-
-        .result-value {
-            color: #1e3a5f;
-            font-weight: 500;
-            word-break: break-all;
-        }
-
-        .admin-link {
-            margin-top: 25px;
-            font-size: 0.85rem;
-            color: #64748b;
-        }
-
-        .admin-link a {
-            color: #2575fc;
-            text-decoration: none;
-            font-weight: 600;
-        }
-
-        .admin-link a:hover {
-            text-decoration: underline;
-        }
-    </style>
+/* ── Toast ── */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--bg1);border:1px solid var(--border2);
+  border-radius:var(--r);padding:.75rem 1.25rem;font-size:.82rem;z-index:9999;
+  transform:translateY(60px);opacity:0;transition:.3s;box-shadow:var(--glow)}
+.toast.show{transform:none;opacity:1}
+.toast.success{border-color:var(--green);color:var(--green)}
+.toast.error{border-color:var(--red);color:var(--red)}
+</style>
 </head>
-
 <body>
-    <div class="logo">Block<span>Verify</span></div>
 
-    <div class="container">
-        <h2>🔍 Certificate Verify Karo</h2>
-        <p class="subtitle">Apna certificate upload karo — hum instantly verify karenge</p>
+<nav>
+  <div class="logo">⬡ BLOCKVERIFY</div>
+  <div class="nav-links">
+    <a href="/">Home</a>
+    <a href="/blockchain.html">Chain Feed</a>
+    <a href="/login.html">Admin</a>
+  </div>
+</nav>
 
-        <label for="file" class="upload-area" id="uploadArea">
-            <i class="fas fa-cloud-upload-alt"></i>
-            <p>PDF ya Image yahan drop karo</p>
-            <p>ya click karke select karo</p>
-            <div class="file-name" id="fileName"></div>
-        </label>
-        <input type="file" id="file" accept=".pdf,.png,.jpg,.jpeg" onchange="showFileName()">
+<!-- Hero -->
+<div class="hero">
+  <div class="hero-eyebrow">⬡ Blockchain-Anchored Verification</div>
+  <h1 class="hero-title">Certificate<br>Verification Portal</h1>
+  <p class="hero-sub">Verify the authenticity of any certificate issued on the blockchain. Tamper-proof. Instant. Trustless.</p>
+</div>
 
-        <button onclick="verifyCertificate()" id="verifyBtn">
-            <i class="fas fa-shield-alt"></i> Certificate Verify Karo
-        </button>
+<!-- Verify Section -->
+<div class="verify-wrap">
 
-        <div id="result"></div>
+  <!-- Tabs -->
+  <div class="tab-row">
+    <button class="tab active" onclick="switchTab('hash',this)" id="tab-hash">◎ File / Hash</button>
+    <button class="tab" onclick="switchTab('qr',this)" id="tab-qr">⬡ QR Token</button>
+  </div>
 
-        <div class="admin-link">
-            University Admin ho? <a href="/login.html">Admin Login karo</a>
+  <!-- Hash Tab -->
+  <div id="pane-hash">
+    <div class="verify-card">
+      <div class="drop" id="dropZone">
+        <input type="file" id="verifyFile" accept="*/*" onchange="handleVerifyFile(this.files[0])">
+        <div class="drop-icon">📄</div>
+        <div class="drop-hint">Drop certificate file to auto-compute SHA-256 hash</div>
+        <div class="drop-name" id="verifyFileName"></div>
+      </div>
+      <div class="input-row">
+        <div class="input-wrap">
+          <label>SHA-256 Hash (64 hex chars)</label>
+          <input class="field-input mono" id="hashInput" placeholder="or paste hash manually…" oninput="onHashInput()">
         </div>
+        <button class="btn btn-primary" id="hashVerifyBtn" onclick="verifyByHash()" disabled>Verify</button>
+      </div>
     </div>
+    <div id="hashResult"></div>
+  </div>
 
-    <script>
-        function showFileName() {
-            const file = document.getElementById("file").files[0];
-            document.getElementById("fileName").textContent = file ? "📄 " + file.name : "";
-        }
+  <!-- QR Tab -->
+  <div id="pane-qr" style="display:none">
+    <div class="verify-card">
+      <div class="input-wrap" style="margin-bottom:1rem">
+        <label>Signed QR Token (JWT)</label>
+        <textarea class="field-input mono" id="qrInput" rows="4" placeholder="Paste the signed JWT from the QR code…" oninput="onQRInput()"></textarea>
+      </div>
+      <button class="btn btn-primary" id="qrVerifyBtn" onclick="verifyByQR()" disabled>Verify QR Token</button>
+    </div>
+    <div id="qrResult"></div>
+  </div>
 
-        async function verifyCertificate() {
-            const file = document.getElementById("file").files[0];
-            const result = document.getElementById("result");
-            const btn = document.getElementById("verifyBtn");
+  <!-- Fraud Check -->
+  <div class="fraud-card">
+    <div class="fraud-title">
+      🔬 AI FRAUD DETECTION
+      <span style="font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--text3);font-weight:400">OCR + Pattern Analysis</span>
+    </div>
+    <div class="drop" id="fraudDrop" style="margin-bottom:1rem">
+      <input type="file" id="fraudFile" accept="image/*,.pdf" onchange="handleFraudFile(this.files[0])">
+      <div class="drop-icon">🔍</div>
+      <div class="drop-hint">Upload certificate image or PDF for AI analysis</div>
+      <div class="drop-name" id="fraudFileName"></div>
+    </div>
+    <div style="display:flex;gap:.75rem;align-items:center">
+      <div class="input-wrap" style="flex:1">
+        <label>Certificate Hash (optional — cross-check against DB)</label>
+        <input class="field-input mono" id="fraudHashInput" placeholder="Optional hash for comparison…">
+      </div>
+      <button class="btn btn-ghost" id="fraudBtn" onclick="runFraudCheck()" disabled>Scan</button>
+    </div>
+    <div id="fraudResult"></div>
+  </div>
 
-            if (!file) { alert("⚠️ Pehle file select karo!"); return; }
+</div>
 
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying...';
-            result.style.display = "block";
-            result.className = "";
-            result.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Blockchain pe verify ho raha hai...';
+<div class="toast" id="toast"></div>
 
-            try {
-                const buffer = await file.arrayBuffer();
-                const hashBuffer = await crypto.subtle.digest("SHA-256", buffer);
-                const hashHex = Array.from(new Uint8Array(hashBuffer))
-                    .map(b => b.toString(16).padStart(2, "0")).join("");
+<script>
+// ── Tabs ─────────────────────────────────────────────────────────────────
+function switchTab(name, el) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('pane-hash').style.display = name==='hash' ? '' : 'none';
+  document.getElementById('pane-qr').style.display   = name==='qr'   ? '' : 'none';
+}
 
-                const res = await fetch(`/api/certificate/verify/${hashHex}`);
-                const data = await res.json();
+// ── File → SHA-256 ────────────────────────────────────────────────────────
+async function handleVerifyFile(file) {
+  if (!file) return;
+  document.getElementById('verifyFileName').textContent = file.name;
+  const buf = await file.arrayBuffer();
+  const arr = await crypto.subtle.digest('SHA-256', buf);
+  const hash = Array.from(new Uint8Array(arr)).map(b=>b.toString(16).padStart(2,'0')).join('');
+  document.getElementById('hashInput').value = hash;
+  document.getElementById('hashVerifyBtn').disabled = false;
+}
+function onHashInput() {
+  document.getElementById('hashVerifyBtn').disabled =
+    document.getElementById('hashInput').value.trim().length !== 64;
+}
 
-                if (data.valid && data.certificate) {
-                    const cert = data.certificate;
-                    result.className = "success";
-                    result.innerHTML = `
-                        <div class="result-title valid">✅ Certificate Valid Hai!</div>
-                        <div class="result-row">
-                            <span class="result-label">Student:</span>
-                            <span class="result-value">${cert.studentName || "-"}</span>
-                        </div>
-                        <div class="result-row">
-                            <span class="result-label">Course:</span>
-                            <span class="result-value">${cert.courseName || "-"}</span>
-                        </div>
-                        <div class="result-row">
-                            <span class="result-label">Issue Date:</span>
-                            <span class="result-value">${new Date(cert.createdAt).toLocaleDateString()}</span>
-                        </div>
-                        <div class="result-row">
-                            <span class="result-label">Tx Hash:</span>
-                            <span class="result-value">${cert.txHash || "-"}</span>
-                        </div>
-                        ${cert.pdf ? `<div style="margin-top:12px"><a href="${cert.pdf}" target="_blank" style="color:#2575fc;font-weight:600">📄 Certificate PDF Dekho</a></div>` : ""}
-                    `;
-                } else {
-                    result.className = "error";
-                    result.innerHTML = `
-                        <div class="result-title invalid">❌ Certificate Valid Nahi Hai!</div>
-                        <p style="color:#b91c1c;font-size:0.9rem">Yeh certificate blockchain pe registered nahi hai. Yeh fake ho sakta hai.</p>
-                    `;
-                }
-            } catch (err) {
-                result.className = "error";
-                result.innerHTML = `<div class="result-title invalid">⚠️ Error aaya!</div><p>${err.message}</p>`;
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-shield-alt"></i> Certificate Verify Karo';
-            }
-        }
-    </script>
+// ── Verify by hash ────────────────────────────────────────────────────────
+async function verifyByHash() {
+  const hash = document.getElementById('hashInput').value.trim();
+  if (hash.length !== 64) return toast('Hash must be 64 hex characters','error');
+  setBtnLoading('hashVerifyBtn', true, 'Verifying…');
+  try {
+    const r = await fetch(`/api/certificate/verify/${hash}`);
+    const d = await r.json();
+    document.getElementById('hashResult').innerHTML = buildResult(d);
+  } catch(e) { toast('Network error: '+e.message,'error'); }
+  finally { setBtnLoading('hashVerifyBtn', false, 'Verify'); }
+}
+
+// ── Verify by QR ──────────────────────────────────────────────────────────
+function onQRInput() {
+  document.getElementById('qrVerifyBtn').disabled =
+    !document.getElementById('qrInput').value.trim();
+}
+
+async function verifyByQR() {
+  const qrToken = document.getElementById('qrInput').value.trim();
+  if (!qrToken) return;
+  setBtnLoading('qrVerifyBtn', true, 'Verifying…');
+  try {
+    const r = await fetch('/api/certificate/verify-qr', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ qrToken })
+    });
+    const d = await r.json();
+    document.getElementById('qrResult').innerHTML = buildResult(d, true);
+  } catch(e) { toast('Network error: '+e.message,'error'); }
+  finally { setBtnLoading('qrVerifyBtn', false, 'Verify QR Token'); }
+}
+
+// ── Auto QR on load ───────────────────────────────────────────────────────
+(function autoQR() {
+  const params = new URLSearchParams(location.search);
+  const qr = params.get('qr');
+  if (!qr) return;
+  switchTab('qr', document.getElementById('tab-qr'));
+  document.getElementById('qrInput').value = qr;
+  document.getElementById('qrVerifyBtn').disabled = false;
+  verifyByQR();
+})();
+
+// ── Result builder ────────────────────────────────────────────────────────
+function buildResult(d, isQR) {
+  if (d.revoked) return buildRevoked(d);
+  if (!d.valid)  return buildInvalid(d, isQR);
+  return buildValid(d, isQR);
+}
+
+function buildValid(d, isQR) {
+  const c = d.certificate || d;
+  const txHash = c.txHash || d.txHash;
+  const sepolia = txHash && txHash.length === 66;
+
+  return `<div class="result-card result-valid">
+    <div class="result-icon">✅</div>
+    <div class="result-title">CERTIFICATE VERIFIED</div>
+    <div style="color:var(--green);font-size:.82rem;margin-bottom:.5rem">
+      Issued on blockchain · SHA-256 fingerprint matched${isQR ? ' · QR signature valid' : ''}
+    </div>
+    <div class="info-grid">
+      <div class="info-item"><div class="info-label">Student</div><div class="info-value">${esc(c.studentName)}</div></div>
+      <div class="info-item"><div class="info-label">Course</div><div class="info-value">${esc(c.courseName)}</div></div>
+      <div class="info-item"><div class="info-label">Issued By</div><div class="info-value">${esc(c.issuedByName||c.issuedBy||'—')}</div></div>
+      <div class="info-item"><div class="info-label">Issued At</div><div class="info-value">${fmtDate(c.issuedAt||c.createdAt)}</div></div>
+      <div class="info-item" style="grid-column:1/-1"><div class="info-label">SHA-256 Hash</div><div class="info-value mono">${c.hash||'—'}</div></div>
+      ${txHash?`<div class="info-item" style="grid-column:1/-1"><div class="info-label">Transaction Hash</div>
+        <div class="info-value mono">${sepolia?`<a href="https://sepolia.etherscan.io/tx/${txHash}" target="_blank" style="color:var(--cyan2)">${txHash} ↗</a>`:txHash}</div></div>`:''}
+    </div>
+    ${buildIPFS(d)}
+  </div>`;
+}
+
+function buildRevoked(d) {
+  const c = d.certificate || d;
+  return `<div class="result-card result-revoked">
+    <div class="result-icon">⚠️</div>
+    <div class="result-title">CERTIFICATE REVOKED</div>
+    <div style="color:var(--orange);font-size:.82rem;margin-bottom:.75rem">
+      This certificate was revoked and is no longer valid.
+    </div>
+    <div class="info-grid">
+      ${c.studentName?`<div class="info-item"><div class="info-label">Student</div><div class="info-value">${esc(c.studentName)}</div></div>`:''}
+      ${c.courseName?`<div class="info-item"><div class="info-label">Course</div><div class="info-value">${esc(c.courseName)}</div></div>`:''}
+    </div>
+    <div class="revoke-banner">
+      <div class="revoke-banner-title">⛔ REVOKED BY ISSUER</div>
+      ${d.revokedReason||c.revokedReason?`<div class="revoke-banner-reason">Reason: ${esc(d.revokedReason||c.revokedReason)}</div>`:''}
+      ${d.revokedAt||c.revokedAt?`<div class="revoke-banner-reason">${fmtDate(d.revokedAt||c.revokedAt)}</div>`:''}
+      ${d.revokeTxHash||c.revokeTxHash?`<div class="revoke-banner-tx">
+        On-chain tx: <a href="https://sepolia.etherscan.io/tx/${d.revokeTxHash||c.revokeTxHash}" target="_blank" style="color:var(--orange)">${(d.revokeTxHash||c.revokeTxHash).slice(0,20)}…</a>
+      </div>`:''}
+    </div>
+  </div>`;
+}
+
+function buildInvalid(d, isQR) {
+  return `<div class="result-card result-invalid">
+    <div class="result-icon">❌</div>
+    <div class="result-title">NOT VERIFIED</div>
+    <div style="color:var(--red);font-size:.85rem">${esc(d.message||'Certificate not found or invalid.')}</div>
+    ${isQR && d.qrSignatureValid===false?`<div style="font-size:.8rem;color:var(--text2);margin-top:.5rem">QR signature could not be verified — this QR may be counterfeit.</div>`:''}
+    ${isQR && d.tampered?`<div style="font-size:.8rem;color:var(--orange);margin-top:.5rem">⚠ QR payload does not match blockchain record — possible tampering detected.</div>`:''}
+  </div>`;
+}
+
+function buildIPFS(d) {
+  if (!d.ipfsCID && !(d.certificate && d.certificate.ipfsCID)) return '';
+  const cid = d.ipfsCID || d.certificate.ipfsCID;
+  const gws = d.ipfsGateways || d.certificate?.ipfsGateways || [];
+  const defaultGateways = [
+    `https://gateway.pinata.cloud/ipfs/${cid}`,
+    `https://ipfs.io/ipfs/${cid}`,
+    `https://cloudflare-ipfs.com/ipfs/${cid}`
+  ];
+  const links = (gws.length ? gws : defaultGateways);
+  return `<div class="ipfs-section">
+    <div class="ipfs-title">⬡ IPFS PINNED
+      <span style="font-size:.65rem;font-weight:400;color:var(--text3)">Permanent decentralized storage</span>
+    </div>
+    <div class="cid-row">
+      <span>${cid}</span>
+      <button class="btn-icon" onclick="navigator.clipboard.writeText('${cid}');toast('CID copied!','success')" title="Copy CID">⧉</button>
+    </div>
+    <div class="gateway-links">
+      ${links.slice(0,3).map(g=>`<a href="${g}" target="_blank" rel="noopener" class="gw-link">View on IPFS ↗</a>`).join('')}
+    </div>
+  </div>`;
+}
+
+// ── Fraud Check ───────────────────────────────────────────────────────────
+let fraudFileObj = null;
+function handleFraudFile(file) {
+  if (!file) return;
+  fraudFileObj = file;
+  document.getElementById('fraudFileName').textContent = file.name;
+  document.getElementById('fraudBtn').disabled = false;
+}
+
+async function runFraudCheck() {
+  if (!fraudFileObj) return toast('Select a file first','error');
+  const token = localStorage.getItem('token');
+  if (!token) { toast('Login as admin to use fraud detection','error'); return; }
+
+  document.getElementById('fraudResult').innerHTML = `
+    <div class="ocr-progress">
+      <div class="ocr-spinner"></div>
+      <div class="ocr-status" id="ocrStatus">Running OCR analysis…</div>
+    </div>`;
+
+  const stages = ['Running OCR analysis…','Extracting text fields…','Checking patterns…','AI analysis…','Compiling report…'];
+  let si = 0;
+  const stageTimer = setInterval(() => {
+    si = (si+1) % stages.length;
+    const el = document.getElementById('ocrStatus');
+    if (el) el.textContent = stages[si];
+  }, 1800);
+
+  try {
+    const fd = new FormData();
+    fd.append('file', fraudFileObj);
+    const hash = document.getElementById('fraudHashInput').value.trim();
+    if (hash) fd.append('hash', hash);
+
+    const r = await fetch('/api/certificate/fraud-check', {
+      method:'POST', headers:{ Authorization:'Bearer '+token }, body: fd
+    });
+    const d = await r.json();
+    clearInterval(stageTimer);
+    document.getElementById('fraudResult').innerHTML = d.success
+      ? buildFraudResult(d.fraudAnalysis)
+      : `<div class="fraud-result fraud-warn"><div style="color:var(--red)">${esc(d.error||'Analysis failed')}</div></div>`;
+  } catch(e) {
+    clearInterval(stageTimer);
+    document.getElementById('fraudResult').innerHTML = `<div class="fraud-result fraud-warn"><div style="color:var(--red)">Error: ${esc(e.message)}</div></div>`;
+  }
+}
+
+function buildFraudResult(fa) {
+  if (!fa) return '<div class="fraud-result fraud-warn"><div style="color:var(--text2)">No analysis data returned.</div></div>';
+  const score = fa.fraudScore ?? fa.score ?? 0;
+  const suspicious = fa.suspicious ?? fa.isFraudulent ?? (score > 50);
+  const cls = suspicious ? 'fraud-warn' : 'fraud-safe';
+  const fillCls = score > 50 ? 'fraud-score-high' : 'fraud-score-low';
+  const checks = fa.checks || fa.flags || [];
+
+  return `<div class="fraud-result ${cls}">
+    <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem">
+      <div style="font-size:1.75rem">${suspicious?'⚠️':'✅'}</div>
+      <div>
+        <div style="font-family:'Orbitron',monospace;font-weight:700;font-size:.85rem;
+          color:${suspicious?'var(--red)':'var(--green)'}">
+          ${suspicious ? 'SUSPICIOUS — POSSIBLE FRAUD' : 'APPEARS AUTHENTIC'}
+        </div>
+        <div style="font-size:.78rem;color:var(--text2);margin-top:.2rem">
+          Fraud risk score: <strong style="color:${suspicious?'var(--red)':'var(--green)'}">${score}%</strong>
+        </div>
+      </div>
+    </div>
+    <div class="fraud-score-bar"><div class="fraud-score-fill ${fillCls}" style="width:${Math.min(score,100)}%"></div></div>
+    ${checks.length ? `<div class="fraud-checks">${checks.map(ch => {
+      const pass = ch.pass ?? ch.ok ?? !ch.failed;
+      return `<div class="fraud-check-item">
+        <span class="${pass?'ok':'fail'}">${pass?'✓':'✗'}</span>
+        <span>${esc(ch.label || ch.check || ch.message || JSON.stringify(ch))}</span>
+      </div>`;
+    }).join('')}</div>` : ''}
+    ${fa.summary ? `<div style="font-size:.78rem;color:var(--text2);margin-top:.75rem;line-height:1.6">${esc(fa.summary)}</div>` : ''}
+  </div>`;
+}
+
+// ── Utils ─────────────────────────────────────────────────────────────────
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function fmtDate(d){ if(!d) return '—'; return new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}); }
+
+function setBtnLoading(id, loading, label) {
+  const btn = document.getElementById(id);
+  if (!btn) return;
+  btn.disabled = loading;
+  btn.innerHTML = loading ? `<span class="spin-inline"></span> ${label}` : label;
+}
+
+let toastTimer;
+function toast(msg, type='success') {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.className = `toast ${type} show`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+// ── Drag & drop ───────────────────────────────────────────────────────────
+[['dropZone','verifyFile',handleVerifyFile],['fraudDrop','fraudFile',handleFraudFile]].forEach(([zId,,fn])=>{
+  const dz = document.getElementById(zId);
+  if (!dz) return;
+  dz.addEventListener('dragover', e=>{e.preventDefault();dz.classList.add('over')});
+  dz.addEventListener('dragleave', ()=>dz.classList.remove('over'));
+  dz.addEventListener('drop', e=>{e.preventDefault();dz.classList.remove('over');if(e.dataTransfer.files[0])fn(e.dataTransfer.files[0])});
+});
+</script>
 </body>
-
 </html>
